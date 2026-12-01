@@ -34,6 +34,7 @@ PLAY [Deploy application] ******************************************************
 TASK [Gathering Facts] *********************************************************
 ok: [app-a]
 fatal: [app-b]: UNREACHABLE! => {"changed": false, "msg": "Failed to connect to the host via ssh: Connection timed out"}
+ok: [app-c]
 
 TASK [Install application package] *********************************************
 fatal: [app-a]: FAILED! => {"changed": false, "msg": "No package matching 'example-app=2.4.1' is available"}
@@ -42,11 +43,11 @@ ok: [app-c]
 
 TASK [Render application configuration] ***************************************
 skipping: [app-a]
-skipping: [app-c]
+changed: [app-c]
 
 TASK [Ensure application service is enabled and started] **********************
 skipping: [app-a]
-skipping: [app-c]
+ok: [app-c]
 
 PLAY RECAP *********************************************************************
 app-a : ok=1 changed=0 unreachable=0 failed=1 skipped=2 rescued=0 ignored=0
