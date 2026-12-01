@@ -22,7 +22,7 @@
 - `Theory/02-networking/` — Service, EndpointSlice, Ingress, API groups.
 - `Theory/03-scheduling/` — scheduler, taints, tolerations и affinity.
 - `Theory/04-config/` — ConfigMap, Secret, 12-factor и Spring Config.
-- `Theory/05-operations/` — kubectl, диагностика и порядок применения манифестов.
+- `Theory/05-operations/` — kubectl, диагностика, [Ansible troubleshooting](Theory/05-operations/ansible-troubleshooting.md) и порядок применения манифестов.
 - `Theory/06-organization/` — Namespace, labels, selectors и annotations.
 - `Theory/07-crd/` — CRD, Custom Resources, schema, versioning, controllers и operators.
 - `Theory/08-cluster-admin/` — kubeadm, архитектура кластеров и обновления.
