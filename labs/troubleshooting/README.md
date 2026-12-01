@@ -23,6 +23,10 @@
 ## Pod troubleshooting reference
 - [Pod Troubleshooting Toolkit — read-only команды, symptom-to-check таблица и incident report](pod-troubleshooting-toolkit.md)
 
+## Automation & configuration management
+
+- [Ansible partial rollout: один хост failed, второй unreachable, третий завершился успешно](ansible-partial-rollout.md)
+
 ## Identity & access incidents
 
 - [RBAC Forbidden: приложение не может читать Kubernetes API](rbac-forbidden.md)
