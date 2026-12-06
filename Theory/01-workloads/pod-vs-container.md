@@ -1,27 +1,49 @@
-### 🧬 Pod vs Container: Архитектурные различия и запуск
+# Pod и Container: устройство Pod и чтение манифеста
 
-* **Контейнер** — изолированная среда выполнения одного или нескольких процессов. В Kubernetes контейнер описывается через образ и настройки запуска, ресурсов, окружения, томов и проверок состояния.
-* **Pod (под)** — минимальная единица размещения Kubernetes. Pod задаёт общую среду для одного или нескольких тесно связанных контейнеров: они запускаются на одной Node, используют общий сетевой namespace (один IP и общий набор портов) и могут подключать общие тома.
+## 1. Что такое Pod
 
-В большинстве приложений используется модель **один основной контейнер на Pod**. Несколько контейнеров в одном Pod нужны, когда процессы тесно связаны и должны совместно работать на одной Node, например приложение и sidecar для проксирования или сбора логов.
+**Pod (под)** — минимальная единица размещения Kubernetes. Именно Pod планировщик назначает на Node, а kubelet на этой Node обеспечивает его запуск и жизненный цикл.
 
-Важно: контейнеры Pod не превращаются в один общий контейнер. У каждого свой образ, процесс(ы), файловая система контейнера, переменные окружения, ресурсы и настройки контейнера. Общими являются сетевое пространство Pod и только те тома, которые объявлены в Pod и подключены в нужные контейнеры.
+Pod создаёт общую среду для одного или нескольких тесно связанных контейнеров:
 
-#### 🚀 Цепочка создания и запуска Pod
+- контейнеры Pod всегда размещаются на одной Node;
+- используют общее сетевое пространство: один IP-адрес и общий набор портов;
+- могут подключать общие тома, если они объявлены в Pod и смонтированы в нужные контейнеры.
 
-1. **Контроллер** (например, Deployment controller) создаёт Pod из шаблона `spec.template`. Если Pod создан напрямую, контроллера workload может не быть.
-2. **kube-apiserver** принимает и сохраняет объект Pod в `etcd`.
-3. **kube-scheduler** выбирает подходящую Worker-ноду и назначает Pod на неё.
-4. **kubelet** на выбранной Node получает назначенный Pod, подготавливает его окружение и следит за его жизненным циклом.
-5. **Container Runtime** (например, containerd) по CRI-запросам kubelet создаёт и запускает контейнеры.
+Обычно приложение запускается по модели **один основной контейнер на Pod**. Несколько контейнеров нужны, когда процессы должны работать рядом и тесно взаимодействовать, например приложение и sidecar для проксирования или сбора телеметрии.
 
-Упрощённо: API Server хранит желаемое состояние, Scheduler выбирает Node, kubelet реализует Pod на Node, а Container Runtime непосредственно запускает контейнерные процессы.
+Контейнеры при этом не становятся одним контейнером: у каждого свои образ, процесс, файловая система, переменные окружения и настройки. Общими являются только ресурсы, которые предоставляет Pod, например сеть и подключённые к нескольким контейнерам тома.
 
----
+## 2. Pod и Container: разные уровни
 
-## 1. Где находится `spec.containers[]`
+Полезно разделять две сущности:
 
-Pod — Kubernetes API-объект. У него есть общая структура:
+| Pod | Container |
+|---|---|
+| Единица размещения и управления в Kubernetes | Среда запуска процесса или процессов |
+| Получает IP и размещается на одной Node | Использует сетевое пространство Pod |
+| Объявляет тома и общие настройки | Подключает нужные тома через `volumeMounts` |
+| Задаёт правила размещения и общую политику перезапуска | Описывает образ, команду, окружение и настройки конкретного контейнера |
+
+В Pod может быть несколько контейнеров, но каждый из них описывается отдельно. Поэтому настройки всего Pod и настройки контейнера находятся на разных уровнях манифеста.
+
+## 3. Как создаётся и запускается Pod
+
+Для Pod, созданного через Deployment, упрощённая цепочка выглядит так:
+
+1. **Deployment controller** следит за количеством реплик и создаёт Pod из шаблона `spec.template`.
+2. **kube-apiserver** принимает объект Pod и сохраняет его желаемую конфигурацию в `etcd`.
+3. **kube-scheduler** выбирает подходящую Node и назначает Pod на неё.
+4. **kubelet** на выбранной Node получает назначенный Pod, подготавливает его окружение и управляет его жизненным циклом.
+5. **Container Runtime** (например, containerd) по запросам через CRI создаёт и запускает контейнеры.
+
+Если Pod создаётся напрямую, без Deployment или другого workload-контроллера, первый шаг отсутствует.
+
+Коротко о ролях: API Server хранит состояние объекта, Scheduler выбирает Node, kubelet реализует Pod на Node, а runtime запускает контейнерные процессы.
+
+## 4. Из чего состоит объект Pod
+
+Pod — обычный Kubernetes API-объект. Его манифест имеет стандартную верхнеуровневую структуру:
 
 ```yaml
 apiVersion: v1
@@ -36,266 +58,87 @@ spec:
       image: nginx:1.30
 ```
 
-Разберём верхний уровень:
-
 | Поле | Назначение |
 |---|---|
-| `apiVersion` | Версия Kubernetes API, через которую описан объект |
-| `kind` | Тип объекта — в примере `Pod` |
+| `apiVersion` | Версия API, через которую описан объект |
+| `kind` | Тип объекта — здесь `Pod` |
 | `metadata` | Имя, namespace, labels, annotations и другие метаданные |
-| `spec` | Желаемая конфигурация Pod: что и в каких условиях должно быть запущено |
-| `status` | Текущее состояние, которое Kubernetes сообщает отдельно от желаемой конфигурации |
+| `spec` | Желаемая конфигурация: что должно быть запущено и в каких условиях |
+| `status` | Текущее состояние, которое Kubernetes сообщает об объекте |
 
-Внутри `spec` находится массив `containers`:
+Обычно в YAML, который отправляют в Kubernetes, задают `metadata` и `spec`. Поле `status` формируется и обновляется Kubernetes; его читают при диагностике, а не задают как желаемую конфигурацию.
 
-```yaml
-spec:
-  containers:
-    - name: app
-      image: nginx:1.30
-    - name: metrics
-      image: example/metrics-exporter:v1
-```
+### 4.1. Что находится внутри `spec`
 
-Каждый элемент списка — отдельный контейнер. У него собственные настройки. В Pod должен быть указан как минимум один обычный контейнер в `containers`.
-
-> Не путай `spec` Pod и `spec` контейнера. `spec.containers[]` — не отдельный Kubernetes-объект, а список описаний контейнеров внутри Pod.
-
-## 2. Настройки Pod и настройки контейнера — не одно и то же
-
-Часть параметров относится ко всему Pod, а часть — к конкретному контейнеру.
-
-### На уровне Pod (`spec`)
+`spec` описывает Pod целиком. В нём есть как список контейнеров, так и параметры, которые относятся ко всему Pod.
 
 | Поле | За что отвечает |
 |---|---|
-| `containers` | Основные контейнеры приложения |
-| `initContainers` | Контейнеры инициализации, которые обычно выполняются до основных контейнеров |
-| `ephemeralContainers` | Временные контейнеры для отладки уже работающего Pod |
-| `volumes` | Объявление томов, которые контейнеры могут подключать |
-| `restartPolicy` | Политика перезапуска контейнеров Pod: `Always`, `OnFailure` или `Never` |
+| `containers` | Основные контейнеры Pod — их должно быть как минимум один |
+| `initContainers` | Контейнеры инициализации; обычные init-контейнеры выполняются до основных |
+| `ephemeralContainers` | Временные контейнеры для диагностики уже работающего Pod |
+| `volumes` | Объявление томов, которые могут подключать контейнеры |
+| `restartPolicy` | Общая политика перезапуска контейнеров Pod: `Always`, `OnFailure` или `Never` |
 | `serviceAccountName` | ServiceAccount, от имени которого работает Pod |
-| `nodeSelector`, `affinity`, `tolerations` | Ограничения и предпочтения при размещении Pod на Node |
-| `securityContext` | Настройки безопасности, применяемые на уровне Pod |
-| `imagePullSecrets` | Секреты для доступа к приватным registry |
-| `terminationGracePeriodSeconds` | Время, которое Pod получает на штатное завершение перед принудительным завершением |
+| `nodeSelector`, `affinity`, `tolerations` | Условия и предпочтения размещения Pod на Node |
+| `securityContext` | Общие настройки безопасности на уровне Pod |
+| `imagePullSecrets` | Секреты для доступа к приватным container registry |
+| `terminationGracePeriodSeconds` | Время на штатное завершение Pod перед принудительной остановкой |
 
-Это обзор часто встречающихся полей, а не полный список Pod API.
+Это обзор часто встречающихся полей, а не полный перечень Pod API.
 
-### На уровне контейнера (`spec.containers[]`)
+### 4.2. Где находится описание контейнера
 
-Здесь описывается, **что именно запустить и как должен работать конкретный контейнер**: образ, команда, окружение, ресурсы, точки монтирования, проверки здоровья и настройки безопасности.
-
-## 3. Что можно настроить внутри `spec.containers[]`
-
-Ниже — наиболее важные поля, с которыми регулярно сталкиваются при чтении манифестов и расследовании проблем в production. Не все они обязательны: набор зависит от приложения.
-
-### 3.1. Идентификация и образ
-
-| Поле | Назначение |
-|---|---|
-| `name` | Имя контейнера внутри Pod. Используется, например, в `kubectl logs -c` и `kubectl exec -c` |
-| `image` | Образ, из которого создаётся контейнер |
-| `imagePullPolicy` | Правило, определяющее, когда kubelet должен пытаться загрузить образ |
-| `workingDir` | Рабочая директория процесса внутри контейнера |
-
-Пример:
-
-```yaml
-containers:
-  - name: app
-    image: registry.example.com/payments/api:1.8.2
-    imagePullPolicy: IfNotPresent
-    workingDir: /app
-```
-
-Для production важно понимать, какой именно образ запущен. Плавающие теги вроде `latest` затрудняют воспроизводимость; предпочтительнее использовать неизменяемые версии или digest, если это соответствует процессу поставки.
-
-### 3.2. Команда и аргументы: `command` и `args`
-
-| Поле | Смысл |
-|---|---|
-| `command` | Переопределяет `ENTRYPOINT` образа |
-| `args` | Переопределяет `CMD` образа или передаёт аргументы команде |
-
-Если эти поля не заданы, используются настройки запуска, определённые в Dockerfile образа.
-
-```yaml
-containers:
-  - name: app
-    image: busybox:1.36
-    command: ["sh", "-c"]
-    args: ["echo starting; sleep 3600"]
-```
-
-**Важный нюанс:** Kubernetes не запускает `command` автоматически через shell. Если нужны shell-операторы (`&&`, перенаправления, переменные shell и т. п.), явно укажи shell, например `sh -c`.
-
-Частая причина `CrashLoopBackOff` — неверная команда, аргументы или путь к исполняемому файлу.
-
-### 3.3. Переменные окружения: `env` и `envFrom`
-
-| Поле | Назначение |
-|---|---|
-| `env` | Задаёт отдельные переменные окружения |
-| `envFrom` | Загружает набор переменных из ConfigMap или Secret |
-
-Пример:
-
-```yaml
-containers:
-  - name: app
-    image: example/app:v1
-    env:
-      - name: LOG_LEVEL
-        value: "info"
-      - name: DATABASE_HOST
-        valueFrom:
-          configMapKeyRef:
-            name: app-config
-            key: database-host
-    envFrom:
-      - secretRef:
-          name: database-credentials
-```
-
-Секретные значения не следует записывать прямо в манифест или образ. Для чувствительных данных используй Secret и подходящие механизмы управления секретами. Сам по себе Kubernetes Secret не означает, что значение автоматически защищено от любого пользователя с доступом к API.
-
-### 3.4. Порты: `ports`
-
-```yaml
-containers:
-  - name: app
-    image: example/app:v1
-    ports:
-      - name: http
-        containerPort: 8080
-        protocol: TCP
-```
-
-`containerPort` документирует порт, который приложение ожидает использовать внутри Pod. Это поле **само по себе не запускает listener, не открывает firewall и не создаёт Service**.
-
-Чтобы предоставить доступ к приложению другим Pod или извне, обычно отдельно создают Service, а при необходимости — Ingress или Gateway API.
-
-Поскольку контейнеры одного Pod используют общий сетевой namespace, они не могут независимо слушать один и тот же IP:port/protocol.
-
-### 3.5. Ресурсы: `resources`
-
-```yaml
-containers:
-  - name: app
-    image: example/app:v1
-    resources:
-      requests:
-        cpu: "250m"
-        memory: "256Mi"
-      limits:
-        cpu: "1"
-        memory: "512Mi"
-```
-
-- **requests** — запрошенные ресурсы, которые Kubernetes учитывает при планировании Pod на Node; для CPU и памяти они также влияют на расчёт QoS.
-- **limits** — верхние ограничения для ресурсов, к которым применимы соответствующие механизмы ядра и kubelet.
-- Превышение memory limit обычно приводит к завершению контейнера по OOM.
-- При достижении CPU limit процесс может испытывать throttling, а не завершаться.
-
-Подробности: [CPU throttling](../12-resources-qos/cpu-throttling.md) и заметки раздела ресурсов.
-
-### 3.6. Подключение томов: `volumeMounts`
-
-Сам том объявляется на уровне Pod в `spec.volumes`, а точка его подключения — внутри конкретного контейнера через `volumeMounts`.
+`spec.containers` — массив внутри `spec`. Каждый его элемент описывает отдельный контейнер:
 
 ```yaml
 spec:
   containers:
     - name: app
-      image: example/app:v1
-      volumeMounts:
-        - name: app-data
-          mountPath: /var/lib/app
-  volumes:
-    - name: app-data
-      emptyDir: {}
+      image: example.com/payments-api:1.8
+    - name: metrics
+      image: example.com/metrics-exporter:1.2
 ```
 
-Здесь Kubernetes создаёт том `app-data` для Pod и подключает его в контейнер `app` по пути `/var/lib/app`. Другой контейнер того же Pod сможет использовать этот том, если в его описании также указать соответствующий `volumeMounts`.
+Здесь `app` и `metrics` — два разных контейнера одного Pod. У каждого собственные настройки запуска. Это не отдельные Kubernetes-объекты: они являются частью спецификации Pod.
 
-Важно различать:
-- `spec.volumes` — какие тома существуют для Pod;
-- `spec.containers[].volumeMounts` — куда и с какими параметрами том подключён в конкретном контейнере.
+## 5. Что настраивается у контейнера
 
-Подробности: [Volumes](../09-storage/volumes.md).
+В `spec.containers[]` описывается, **что именно запустить и как должен работать конкретный контейнер**. Ниже — основные поля, которые полезно узнавать при чтении манифестов и диагностике. Это краткий справочник, а не полное описание Container API.
 
-### 3.7. Проверки состояния: probes
+| Группа | Поля | Назначение |
+|---|---|---|
+| Идентификация и образ | `name`, `image`, `imagePullPolicy` | Имя контейнера, используемый образ и правило его загрузки |
+| Рабочая среда | `workingDir` | Рабочая директория процесса внутри контейнера |
+| Запуск | `command`, `args` | Команда и аргументы; соответствуют переопределению ENTRYPOINT и CMD образа |
+| Конфигурация | `env`, `envFrom` | Переменные окружения напрямую или из ConfigMap/Secret |
+| Сеть | `ports` | Документирует порты, которые приложение использует в контейнере |
+| Ресурсы | `resources` | CPU и memory requests/limits |
+| Данные | `volumeMounts`, `volumeDevices` | Подключение файловых томов и блочных устройств |
+| Состояние | `startupProbe`, `readinessProbe`, `livenessProbe` | Проверки запуска, готовности принимать трафик и необходимости перезапуска |
+| Безопасность | `securityContext` | Пользователь, capabilities, read-only root filesystem и другие настройки безопасности контейнера |
+| Жизненный цикл | `lifecycle` | Действия при событиях запуска и остановки, например `postStart` и `preStop` |
 
-Внутри описания контейнера задаются три вида проверок:
+Несколько важных нюансов:
 
-- `startupProbe` — приложение завершило старт?
-- `readinessProbe` — контейнер готов принимать трафик?
-- `livenessProbe` — контейнер нужно перезапустить из-за неработоспособности?
+- **`command` и `args`.** Если они не заданы, используются настройки запуска из образа. Kubernetes не запускает команду автоматически через shell: для `&&`, перенаправлений и других shell-конструкций явно указывай, например, `sh -c`.
+- **`ports`.** Поле `containerPort` само по себе не запускает listener, не открывает firewall и не создаёт Service. Для доступа к приложению обычно нужен отдельный Service.
+- **`resources`.** Requests учитываются при планировании Pod; limits задают ограничения для соответствующих ресурсов. Превышение memory limit может привести к OOMKilled, а достижение CPU limit — к throttling.
+- **`volumeMounts`.** Сам том объявляется на уровне Pod в `spec.volumes`, а место подключения задаётся внутри конкретного контейнера.
+- **Probes.** Их конфигурация находится в контейнере, а проверки выполняет kubelet на Node. Readiness, liveness и startup решают разные задачи.
+- **`securityContext`.** Может быть задан и на уровне Pod, и на уровне контейнера. Container-level настройки относятся к конкретному контейнеру; часть параметров может переопределять общие значения.
+- **`lifecycle`.** Hook `preStop` не заменяет обработку SIGTERM приложением и должен укладываться в grace period Pod.
 
-Их выполняет kubelet на Node. Они влияют на состояние контейнера и готовность Pod, но решают разные задачи. Неправильно настроенная livenessProbe способна сама вызывать циклические перезапуски приложения.
+В Container API есть и менее часто используемые поля, например `stdin`, `stdinOnce`, `tty`, `terminationMessagePath`, `terminationMessagePolicy`, `resizePolicy`, а также container-level `restartPolicy` и `restartPolicyRules`. Последние зависят от версии Kubernetes и доступности соответствующих возможностей API. Для точных типов и ограничений сверяйся с [Container API reference](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#Container).
 
-Подробное объяснение: [Health probes](./health-probes.md).
+Подробности по отдельным механизмам вынесены в профильные заметки:
+- [Health probes](./health-probes.md) — назначение, настройка и диагностика проверок.
+- [Volumes](../09-storage/volumes.md) — типы томов и их жизненный цикл.
+- [CPU throttling и ресурсы](../12-resources-qos/cpu-throttling.md) — requests, limits и влияние CPU limit.
 
-### 3.8. Контекст безопасности: `securityContext`
+## 6. Пример: как поля Pod и контейнера связаны между собой
 
-`securityContext` внутри контейнера задаёт параметры безопасности именно этого контейнера. Например:
-
-```yaml
-containers:
-  - name: app
-    image: example/app:v1
-    securityContext:
-      runAsNonRoot: true
-      allowPrivilegeEscalation: false
-      readOnlyRootFilesystem: true
-      capabilities:
-        drop:
-          - ALL
-```
-
-На уровне Pod тоже есть `spec.securityContext`. Это не одно и то же:
-- Pod-level `securityContext` задаёт общие настройки безопасности для Pod и его контейнеров там, где это поддерживается.
-- Container-level `securityContext` позволяет задать настройки конкретному контейнеру и в ряде случаев переопределяет общие значения.
-
-### 3.9. Жизненный цикл контейнера: `lifecycle`
-
-Через `lifecycle` можно задать действия при событиях жизненного цикла контейнера, например:
-- `postStart` — после создания контейнера;
-- `preStop` — перед остановкой контейнера.
-
-Пример:
-
-```yaml
-containers:
-  - name: app
-    image: example/app:v1
-    lifecycle:
-      preStop:
-        exec:
-          command: ["/bin/sh", "-c", "sleep 5"]
-```
-
-Hook `preStop` может использоваться для дополнительной логики перед завершением процесса. Он не заменяет корректную обработку SIGTERM приложением и должен укладываться в grace period Pod.
-
-### 3.10. Другие поля
-
-В Container API есть и дополнительные параметры, которые встречаются реже:
-
-| Поле | Для чего нужно |
-|---|---|
-| `stdin`, `stdinOnce`, `tty` | Управление stdin и псевдотерминалом |
-| `volumeDevices` | Подключение блочных устройств из томов |
-| `terminationMessagePath`, `terminationMessagePolicy` | Настройка получения сообщения о завершении контейнера |
-| `resizePolicy` | Поведение при изменении выделенных ресурсов контейнера |
-| `restartPolicy` | В актуальном Container API может переопределять политику перезапуска для отдельного контейнера; доступность зависит от версии Kubernetes и feature gate |
-| `restartPolicyRules` | Дополнительные правила перезапуска контейнера по коду завершения; доступность зависит от версии Kubernetes и feature gate |
-
-Полный перечень и точные типы полей смотри в [официальном Container API reference](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#Container).
-
-## 4. Собираем картину в одном манифесте
-
-Ниже — учебный пример, который показывает, как поля Pod и контейнера располагаются относительно друг друга. Это не универсальный production-манифест: значения и проверки нужно адаптировать под конкретное приложение.
+Это учебный пример, показывающий расположение полей. Значения, образ, ConfigMap и проверки нужно адаптировать под конкретное приложение.
 
 ```yaml
 apiVersion: v1
@@ -309,7 +152,6 @@ spec:
   containers:
     - name: app
       image: registry.example.com/payments/api:1.8.2
-      imagePullPolicy: IfNotPresent
       ports:
         - name: http
           containerPort: 8080
@@ -334,70 +176,67 @@ spec:
           path: /ready
           port: http
         periodSeconds: 5
-      livenessProbe:
-        httpGet:
-          path: /health
-          port: http
-        periodSeconds: 10
-      securityContext:
-        runAsNonRoot: true
-        allowPrivilegeEscalation: false
   volumes:
     - name: app-data
       emptyDir: {}
 ```
 
-Как читать этот пример:
-1. `restartPolicy` и `volumes` относятся ко всему Pod.
-2. `image`, `ports`, `env`, `resources`, `volumeMounts`, probes и container-level `securityContext` относятся к контейнеру `app`.
-3. Том `app-data` объявлен в Pod, но смонтирован в файловую систему контейнера через `volumeMounts`.
-4. `containerPort: 8080` не создаёт Service — для сетевого доступа нужен отдельный объект.
+Как читать пример:
 
-## 5. Важные отличия: initContainers и ephemeralContainers
+1. `restartPolicy` и `volumes` находятся на уровне Pod.
+2. `image`, `ports`, `env`, `resources`, `volumeMounts` и `readinessProbe` относятся к контейнеру `app`.
+3. Том `app-data` объявлен в Pod, но подключён к файловой системе контейнера через `volumeMounts`.
+4. `containerPort: 8080` не создаёт Service — сетевой доступ настраивается отдельными объектами.
+
+## 7. Другие виды контейнеров в Pod
 
 Не все контейнеры Pod находятся в `spec.containers`:
 
-- **`spec.initContainers`** — запускаются до обычных контейнеров. Обычный init container должен успешно завершиться, прежде чем стартует следующий init container и затем приложение.
-- **Sidecar-контейнер** в современной модели Kubernetes описывается как init container с `restartPolicy: Always`. Он запускается в порядке init containers, но продолжает работать вместе с основным приложением.
-- **`spec.ephemeralContainers`** — временные контейнеры, предназначенные прежде всего для диагностики уже существующего Pod. Это не обычный способ запуска приложения.
+- **`spec.initContainers`** — выполняются до обычных контейнеров. Обычный init container должен успешно завершиться, прежде чем начнётся следующий этап запуска.
+- **Sidecar-контейнер** в современной модели Kubernetes описывается как init container с `restartPolicy: Always`: он запускается в последовательности init containers, но продолжает работать вместе с приложением.
+- **`spec.ephemeralContainers`** — временные контейнеры для диагностики уже существующего Pod. Это не обычный способ запуска приложения.
 
-Не путай `spec.restartPolicy` Pod с container-level `restartPolicy`. В частности, `restartPolicy: Always` у элемента `initContainers` задаёт sidecar-поведение: такой контейнер продолжает работать вместе с приложением. В новых версиях Kubernetes API также поддерживает индивидуальную политику перезапуска обычных контейнеров и `restartPolicyRules`; перед использованием проверь версию кластера и состояние соответствующей feature gate. Подробности — в официальных материалах [Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/), [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) и [Ephemeral Containers](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/).
+Не путай `spec.restartPolicy` Pod и container-level `restartPolicy`. У init container значение `Always` задаёт sidecar-поведение. Индивидуальная политика перезапуска обычных контейнеров и `restartPolicyRules` доступны не во всех версиях Kubernetes — перед использованием проверь версию кластера и feature gates.
 
-## 6. Как это помогает при troubleshooting
+Подробнее: [Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/), [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) и [Ephemeral Containers](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/).
 
-Когда Pod не работает, полезно последовательно смотреть на разные уровни конфигурации:
+## 8. Как читать Pod при troubleshooting
 
-- **Образ и запуск:** `image`, `imagePullPolicy`, `command`, `args` — проблемы загрузки образа, неверная команда, немедленное завершение процесса.
-- **Конфигурация приложения:** `env`, `envFrom`, `volumeMounts` — отсутствующие переменные, неверные ConfigMap/Secret, недоступные файлы.
-- **Ресурсы:** `resources.requests/limits` — невозможность размещения, CPU throttling, OOMKilled.
-- **Состояние:** `startupProbe`, `readinessProbe`, `livenessProbe` — контейнер не стартует, не становится Ready или перезапускается.
-- **Безопасность:** Pod- и container-level `securityContext` — отказ в доступе к файлам, невозможность запуска от нужного пользователя, запрещённые привилегии.
-- **Завершение:** `lifecycle`, grace period и обработка SIGTERM — долгий или некорректный shutdown.
+При диагностике последовательно смотри на желаемую конфигурацию и фактическое состояние:
 
-Полезные команды для чтения конфигурации:
+| Что проверяешь | Где искать |
+|---|---|
+| Образ, команда, переменные, probes, ресурсы | `.spec.containers[]` |
+| Тома Pod | `.spec.volumes[]` |
+| Состояние и рестарты контейнеров | `.status.containerStatuses[]` |
+| Общее состояние Pod и назначенную Node | `.status.phase`, `.spec.nodeName` |
+| Причины ошибок и события | `kubectl describe pod`, Events |
+
+Полезные команды чтения:
 
 ```bash
-# Посмотреть Pod целиком, включая spec и status
+# Убедиться, что kubectl смотрит в нужный кластер
+kubectl config current-context
+
+# Посмотреть Pod целиком: spec и status
 kubectl get pod payments-api -o yaml
 
 # Вывести имена контейнеров и их образы
 kubectl get pod payments-api \
-  -o jsonpath='{range .spec.containers[*]}{.name}{"  "}{.image}{"\n"}{end}'
+  -o jsonpath='{range .spec.containers[*]}{.name}{"  "}{.image}{"\\n"}{end}'
 
-# Посмотреть описание, состояние контейнеров и события
+# Посмотреть состояние контейнеров и события
 kubectl describe pod payments-api
 
 # Посмотреть логи конкретного контейнера
 kubectl logs payments-api -c app
 ```
 
-При диагностике сравнивай **желаемую конфигурацию** в `.spec` с **фактическим состоянием** в `.status`. Например, настройки контейнера находятся в `.spec.containers[]`, а сведения о реально созданных контейнерах — в `.status.containerStatuses[]`.
-
----
+Важно: `.spec` показывает желаемую конфигурацию, а `.status` — наблюдаемое Kubernetes состояние. Например, описание контейнера находится в `.spec.containers[]`, а информация о реально созданном экземпляре — в `.status.containerStatuses[]`.
 
 ## Официальная документация
 
-- [Pod API reference](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/) — полный перечень полей Pod и Container.
 - [Pods](https://kubernetes.io/docs/concepts/workloads/pods/) — назначение Pod и совместная работа контейнеров.
+- [Pod API reference](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/) — поля Pod и вложенных объектов, включая Container.
 - [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/) — жизненный цикл и перезапуски.
 - [Define a Command and Arguments for a Container](https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/) — `command` и `args`.
