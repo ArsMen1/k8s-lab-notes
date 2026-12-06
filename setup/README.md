@@ -1,68 +1,42 @@
 # Локальная Kubernetes-лаборатория
 
-Здесь собраны способы поднять учебный Kubernetes-кластер на своём компьютере с помощью [kind](https://kind.sigs.k8s.io/).
+**Основной сценарий — kubeadm на одной Ubuntu Server VM.** Мы не поднимаем отдельные VM для Control Plane и Worker: один Linux-узел выполняет обе задачи и принимает учебные Pods.
 
-> Эти настройки создают кластер из Docker-контейнеров **только локально**. Учебные приложения и манифесты автоматически не устанавливаются. Настройки не предназначены для подключения к удалённым кластерам.
+Это даёт возможность работать с настоящими Linux-службами, containerd, kubelet, kubeadm, CNI и сетевой диагностикой. Несколько узлов добавляются только тогда, когда конкретная лаборатория требует межузлового взаимодействия или отказа узла.
 
-## Выбери окружение
+## С чего начать
 
-- **Windows:** [полная инструкция WSL2: от установки Ubuntu до запуска лабораторий репозитория](wsl/README.md). Она устанавливает WSL2, Docker Desktop integration, Git, kubectl, kind, Terraform, Node.js, Pulumi и Helm, затем создаёт кластер.
-- **Linux:** Docker Engine + Bash, затем используй инструкции Terraform/Pulumi или ручной запуск kind.
-- **macOS:** Docker Desktop + Bash, затем используй инструкции Terraform/Pulumi или ручной запуск kind.
+- **Windows:** [подготовка WSL2 и подключение к одной Ubuntu VM](wsl/README.md).
+- **Linux:** создай одну Ubuntu Server 24.04 VM или используй отдельную учебную Linux-машину, затем следуй [инструкции kubeadm](kubeadm/README.md).
+- **macOS:** используй одну Ubuntu Server VM в доступном гипервизоре и следуй [инструкции kubeadm](kubeadm/README.md).
+
+## Основной маршрут
+
+1. Создай одну Ubuntu Server 24.04 VM: 4 vCPU, 6–8 ГБ RAM, 50 ГБ динамического диска.
+2. Установи containerd, kubeadm, kubelet и kubectl.
+3. Инициализируй одноузловой кластер и установи Flannel.
+4. Склонируй репозиторий и подключи kubectl через выделенный kubeconfig.
+5. Читай README конкретной лаборатории и применяй только нужные манифесты.
+
+Полная пошаговая инструкция: **[kubeadm: создание учебного кластера на одной VM](kubeadm/README.md)**.
 
 ## Что создаётся
 
-Нужен запущенный Docker Engine (Docker Desktop на Windows/macOS или Docker Engine на Linux) и [kind](https://kind.sigs.k8s.io/).
+- один узел Ubuntu Server;
+- Control Plane Kubernetes, управляемый kubeadm;
+- containerd как container runtime;
+- Flannel как CNI;
+- обычные Pods разрешено запускать на единственном узле;
+- NodePort для локального доступа к приложениям.
 
-Создаётся кластер `k8s-lab`: одна control-plane нода и один worker. На control-plane настроены перенаправления: компьютер `8080` → NodePort `30080` для старых NodePort-примеров, а `80/443` → NodePort `30081/30443` для локального Traefik Ingress. Kubeconfig сохраняется отдельно: `setup/.kube/kubeconfig`, поэтому основной kubeconfig не перезаписывается.
+Кластер не является production-средой и не обеспечивает отказоустойчивость. Для лабораторий, требующих нескольких узлов, позже можно добавить отдельный Worker Node через `kubeadm join`.
 
-## Выбери инструмент
+## Ingress + TLS
 
-Terraform и Pulumi — **альтернативные** способы создать один и тот же kind-кластер. Для одного кластера используй только один инструмент.
+После запуска кластера используй [лабораторию Ingress + TLS](ingress/README.md). Она устанавливает Traefik через Helm и публикует HTTP/HTTPS через NodePort `30081/30443`. Для доступа с компьютера используй IP-адрес VM.
 
-- [Terraform и Pulumi: сравнение](terraform-vs-pulumi.md)
-- [Pulumi — запуск кластера на TypeScript](pulumi/README.md)
-- [Terraform — запуск кластера](terraform/README.md)
+## Terraform и Pulumi
 
-## Запуск вручную через kind
+Каталоги `terraform/` и `pulumi/` содержат прежние демонстрационные примеры IaC, которые создавали kind-кластер через локальную команду. Они **не создают kubeadm-кластер и не входят в основной маршрут**. Не запускай их для управления кластером из этой инструкции.
 
-Если хочешь обойти IaC, находясь в каталоге `setup/`:
-
-```bash
-mkdir -p .kube
-kind create cluster --name k8s-lab --config kind-config.yaml --kubeconfig .kube/kubeconfig
-```
-
-## Проверка созданного кластера
-
-Bash (из корня репозитория):
-
-```bash
-export KUBECONFIG="$(pwd)/setup/.kube/kubeconfig"
-kubectl config current-context
-kubectl get nodes -o wide
-kubectl get pods -A
-```
-
-PowerShell (из корня репозитория):
-
-```powershell
-$env:KUBECONFIG = "$(Get-Location)/setup/.kube/kubeconfig"
-kubectl config current-context
-kubectl get nodes -o wide
-kubectl get pods -A
-```
-
-## Ingress + TLS на локальном kind
-
-Для полноценного локального Ingress с HTTPS, Traefik Controller, host mappings на 80/443, self-signed сертификатом, тестами curl/openssl и cleanup — [отдельная пошаговая лаборатория](ingress/README.md). Она использует отдельные NodePort 30081/30443, чтобы не конфликтовать с существующим payments-api NodePort 30080.
-
-## Удаление
-
-Удаляй кластер командой **того же инструмента, которым он был создан**, из каталога его конфигурации:
-
-- Terraform: `cd setup/terraform && terraform destroy`
-- Pulumi: `cd setup/pulumi && pulumi destroy`
-- kind напрямую: `kind delete cluster --name k8s-lab --kubeconfig .kube/kubeconfig` (из `setup/`)
-
-Удаление кластера уничтожит локальные Kubernetes-ресурсы в нём. Перед удалением проверь, что выбран правильный кластер и в нём нет данных, которые нужно сохранить.
+Сравнение этих примеров оставлено отдельно: [Terraform и Pulumi](terraform-vs-pulumi.md).
