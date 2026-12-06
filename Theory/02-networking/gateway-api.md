@@ -108,11 +108,12 @@ kubectl get events -A --sort-by=.lastTimestamp
 |---|---|---|
 | 404 от Gateway | Нет подходящего Route; Route не attached; hostname/path mismatch; неверный listener/sectionName; controller-specific default route | Route parent conditions, listener hostname/protocol, Host header/path, controller logs |
 | 404 от приложения | Gateway route сработал, но backend вернул 404; path rewrite/префикс или приложение ожидает другой URL | Access logs/trace приложения, прямой запрос к Service в тестовой среде |
-| 503 от Gateway | Нет healthy backend endpoints; Service port неверен; backendRef не разрешён; backend timeout/connection failure; controller dataplane не запрограммирован | `ResolvedRefs`, Service port, EndpointSlice, Pod readiness, controller logs |
+| 500 от Gateway | HTTPRoute ссылается на отсутствующий/недоступный backend (например, запрещённый cross-namespace backendRef) или Service не имеет endpoints: стандарт Gateway API требует HTTP 500 для совпавшего HTTPRoute | `ResolvedRefs`, reason/message, Service и EndpointSlice |
+| 503 от Gateway | Backend connection failure/timeout или другая ошибка dataplane; конкретное поведение зависит от реализации и причины | Gateway/listener conditions, controller logs, upstream connectivity и application telemetry |
 | 503 при пустом EndpointSlice | Selector не совпадает, Pod не Ready, rollout/scale/termination | Service selector, Pod labels/conditions, EndpointSlice |
 | Gateway без address / Programmed=False | Controller отсутствует/не управляет классом, инфраструктура не выдала address, listener conflict или конфигурация отклонена | GatewayClass controllerName/conditions, Gateway conditions, events и документация реализации |
 
-Код 404/503 сам по себе не является доказательством конкретной причины: точный формат ответа и логирование зависят от Gateway controller и приложения.
+Код ответа сам по себе не доказывает причину. В частности, для HTTPRoute с отсутствующим/неразрешённым backend или Service без endpoints стандарт Gateway API описывает HTTP 500; 503 обычно исследуй как upstream connection/timeout или реализационно-зависимую ошибку. Детали логирования зависят от Gateway controller и приложения.
 
 ## 7. Минимальный read-only triage
 
