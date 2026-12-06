@@ -4,15 +4,21 @@
 
 > Эти настройки создают кластер из Docker-контейнеров **только локально**. Учебные приложения и манифесты автоматически не устанавливаются. Настройки не предназначены для подключения к удалённым кластерам.
 
-## Что понадобится
+## Выбери окружение
 
-- Docker Desktop (Windows/macOS) или Docker Engine (Linux) — запущенный
-- [kind](https://kind.sigs.k8s.io/) — инструмент для создания локального Kubernetes
-- На выбор: Terraform или Pulumi + Node.js
+- **Windows:** [полная инструкция WSL2: от установки Ubuntu до запуска лабораторий репозитория](wsl/README.md). Она устанавливает WSL2, Docker Desktop integration, Git, kubectl, kind, Terraform, Node.js, Pulumi и Helm, затем создаёт кластер.
+- **Linux:** Docker Engine + Bash, затем используй инструкции Terraform/Pulumi или ручной запуск kind.
+- **macOS:** Docker Desktop + Bash, затем используй инструкции Terraform/Pulumi или ручной запуск kind.
+
+## Что создаётся
+
+Нужен запущенный Docker Engine (Docker Desktop на Windows/macOS или Docker Engine на Linux) и [kind](https://kind.sigs.k8s.io/).
 
 Создаётся кластер `k8s-lab`: одна control-plane нода и один worker. На control-plane настроены перенаправления: компьютер `8080` → NodePort `30080` для старых NodePort-примеров, а `80/443` → NodePort `30081/30443` для локального Traefik Ingress. Kubeconfig сохраняется отдельно: `setup/.kube/kubeconfig`, поэтому основной kubeconfig не перезаписывается.
 
 ## Выбери инструмент
+
+Terraform и Pulumi — **альтернативные** способы создать один и тот же kind-кластер. Для одного кластера используй только один инструмент.
 
 - [Terraform и Pulumi: сравнение](terraform-vs-pulumi.md)
 - [Pulumi — запуск кластера на TypeScript](pulumi/README.md)
@@ -28,19 +34,19 @@ kind create cluster --name k8s-lab --config kind-config.yaml --kubeconfig .kube/
 
 ## Проверка созданного кластера
 
-Bash (из каталога `setup/`):
+Bash (из корня репозитория):
 
 ```bash
-export KUBECONFIG="$(pwd)/.kube/kubeconfig"
+export KUBECONFIG="$(pwd)/setup/.kube/kubeconfig"
 kubectl config current-context
 kubectl get nodes -o wide
 kubectl get pods -A
 ```
 
-PowerShell:
+PowerShell (из корня репозитория):
 
 ```powershell
-$env:KUBECONFIG = "$(Get-Location)/.kube/kubeconfig"
+$env:KUBECONFIG = "$(Get-Location)/setup/.kube/kubeconfig"
 kubectl config current-context
 kubectl get nodes -o wide
 kubectl get pods -A
@@ -52,11 +58,10 @@ kubectl get pods -A
 
 ## Удаление
 
-Удаляй кластер командой выбранного инструмента из его инструкции. Либо вручную:
+Удаляй кластер командой **того же инструмента, которым он был создан**, из каталога его конфигурации:
 
-```bash
-kind delete cluster --name k8s-lab --kubeconfig .kube/kubeconfig
-```
+- Terraform: `cd setup/terraform && terraform destroy`
+- Pulumi: `cd setup/pulumi && pulumi destroy`
+- kind напрямую: `kind delete cluster --name k8s-lab --kubeconfig .kube/kubeconfig` (из `setup/`)
 
-Удаление кластера уничтожит локальные Kubernetes-ресурсы в нём.
-> **Windows:** ручной запуск `kind` подходит для PowerShell. Команды IaC в Terraform/Pulumi используют Bash-синтаксис (`mkdir -p`, `$()`), поэтому запускай их из WSL2 с настроенной интеграцией Docker Desktop, а не из native CMD/PowerShell. Этот путь пока не проверен на runtime.
+Удаление кластера уничтожит локальные Kubernetes-ресурсы в нём. Перед удалением проверь, что выбран правильный кластер и в нём нет данных, которые нужно сохранить.
