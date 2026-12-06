@@ -190,8 +190,9 @@ kubectl get events -n <route-namespace> --sort-by=.lastTimestamp
 - Какое минимальное изменение безопасно?
 - Какими независимыми проверками доказан результат?
 
-## 11. Официальные материалы
+## 11. Связанные материалы и официальные источники
 
+- [Теория: Gateway API для Production Support](../../Theory/02-networking/gateway-api.md)
 - [Kubernetes Gateway API](https://kubernetes.io/docs/concepts/services-networking/gateway/)
 - [Gateway API: API Overview](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/)
 - [Gateway API: Introduction](https://gateway-api.sigs.k8s.io/docs/introduction/)
