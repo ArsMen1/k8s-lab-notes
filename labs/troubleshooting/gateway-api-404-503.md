@@ -123,13 +123,13 @@ kubectl get events -n <app-namespace> --sort-by=.lastTimestamp
 
 ### Вероятная root cause C: backendRef не разрешён
 
-Признаки: HTTPRoute `ResolvedRefs=False`; reason/message указывает на отсутствующую Service, порт или запрещённую cross-namespace reference.
+Признаки: HTTPRoute `ResolvedRefs=False`; reason/message указывает на отсутствующую Service, неверный backendRef или запрещённую cross-namespace reference. Для HTTPRoute стандарт Gateway API требует HTTP 500 для запросов, совпавших с backend reference, который не удалось разрешить; не классифицируй это автоматически как 503.
 
 Безопасное исправление: исправить имя/порт Service либо добавить минимальный ReferenceGrant в namespace целевого ресурса по change process. Не расширяй ReferenceGrant до wildcard без обоснования.
 
 ### Вероятная root cause D: Service не имеет ready endpoints
 
-Признаки: HTTPRoute `Accepted=True` и `ResolvedRefs=True`, но EndpointSlice пуст или не содержит ready адресов; Gateway может вернуть 503.
+Признаки: HTTPRoute `Accepted=True` и `ResolvedRefs=True`, но Service не имеет endpoints. Для HTTPRoute стандарт Gateway API предписывает HTTP 500 для совпавшего правила без backend endpoints; проверь status и фактическое поведение конкретной реализации.
 
 Безопасное исправление: выяснить причину отсутствия Pod endpoints — selector mismatch, readiness failure, rollout, scheduling или приложение. Исправлять первопричину workload, а не обходить readiness и не направлять трафик на неподготовленные Pod.
 
@@ -139,8 +139,9 @@ kubectl get events -n <app-namespace> --sort-by=.lastTimestamp
 |---|---|---|
 | 404 | HTTPRoute не attached или нет совпадения host/path | parent conditions, listener hostname, Host header, path matches |
 | 404 | Backend application вернул Not Found | access/application logs, трассировка до backend |
-| 503 | Нет healthy endpoints или Service port неверен | EndpointSlice, Service ports, Pod readiness |
-| 503 | backendRef не разрешён | HTTPRoute `ResolvedRefs` и reason |
+| 500 | Backend Service отсутствует/неразрешён либо не имеет endpoints для совпавшего HTTPRoute | `ResolvedRefs`, Service и EndpointSlice; это стандартное поведение Gateway API |
+| 503 | Upstream connection failure/timeout или ошибка dataplane реализации | Controller logs, upstream connectivity, application telemetry |
+| 500 | backendRef не разрешён | HTTPRoute `ResolvedRefs` и reason/message |
 | 503 | dataplane/controller не запрограммирован или backend connection failure | Gateway `Programmed`, listener conditions, controller logs |
 
 Выполни HTTP smoke test только из разрешённой тестовой точки и с известным address:
