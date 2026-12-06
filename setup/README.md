@@ -29,6 +29,7 @@ Terraform и Pulumi — **альтернативные** способы созд
 Если хочешь обойти IaC, находясь в каталоге `setup/`:
 
 ```bash
+mkdir -p .kube
 kind create cluster --name k8s-lab --config kind-config.yaml --kubeconfig .kube/kubeconfig
 ```
 
