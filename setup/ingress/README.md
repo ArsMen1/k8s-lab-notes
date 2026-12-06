@@ -1,8 +1,8 @@
 # Локальный Ingress + TLS на kubeadm
 
-Сценарий использует одноузловой kubeadm-кластер из [основной инструкции](../kubeadm/README.md) и Traefik как Ingress Controller. В отличие от kind, здесь нет Docker hostPort mappings: Traefik публикуется через NodePort, а доступ с компьютера выполняется по IP-адресу Ubuntu VM.
+Сценарий использует одноузловой kubeadm-кластер из [основной инструкции](../kubeadm/README.md) и Traefik как Ingress Controller. Основной учебный маршрут для Windows — Kubernetes внутри WSL2; Traefik публикуется через NodePort.
 
-Используем NodePort HTTP `30081` и HTTPS `30443`.
+Используем NodePort HTTP `30081` и HTTPS `30443`. Внутри WSL сначала обращайся к `localhost`. При использовании отдельной Ubuntu VM замени localhost на IP этой VM.
 
 > Все команды предназначены только для локального учебного кластера. Перед выполнением проверь текущий kubectl context. Не выполняй команды на рабочем или shared-кластере.
 
@@ -12,7 +12,7 @@
 - kubectl подключён к учебному кластеру;
 - Helm 3 и OpenSSL установлены;
 - репозиторий клонирован локально;
-- VM доступна по IP-адресу из среды, где запускается curl или браузер.
+- для WSL2 команды curl выполняются внутри WSL.
 
 Из корня репозитория проверь контекст:
 
@@ -94,22 +94,30 @@ kubectl describe ingress web -n lab-p1-ingress
 
 ## 5. Проверить HTTP и HTTPS
 
-Узнай IP VM командой `ip -br -4 address` на самой VM. Подставь его вместо `<VM_IP>`.
+Для основного WSL2-сценария:
 
 ```bash
-curl --resolve app.lab.test:30081:<VM_IP> http://app.lab.test:30081/
-curl --resolve app.lab.test:30443:<VM_IP> -k https://app.lab.test:30443/
+curl --resolve app.lab.test:30081:127.0.0.1 http://app.lab.test:30081/
+curl --resolve app.lab.test:30443:127.0.0.1 -k https://app.lab.test:30443/
 ```
+
+Для отдельной VM замени `127.0.0.1` на IP-адрес VM.
 
 Флаг `-k` отключает проверку доверия сертификату; используй его только для этого self-signed учебного примера.
 
-Если хочешь открыть сайт в браузере, добавь в hosts-файл компьютера строку с IP VM и именем `app.lab.test`, затем открой адрес с соответствующим портом. Браузер будет предупреждать о self-signed сертификате — это ожидаемо.
+Чтобы открыть сайт в браузере Windows, добавь в Windows hosts-файл запись:
+
+```text
+127.0.0.1 app.lab.test
+```
+
+Затем открой `http://app.lab.test:30081/` или `https://app.lab.test:30443/`. Доступ из Windows зависит от WSL localhost forwarding; если не работает, проверь curl внутри WSL и настройки сетевого режима WSL.
 
 ## Диагностика
 
 | Симптом | Что проверить |
 |---|---|
-| Connection refused | IP VM, firewall, NodePort Service, Pod readiness |
+| Connection refused | NodePort Service, Pod readiness, доступность localhost forwarding |
 | 404 | IngressClass, Host, path, Traefik logs |
 | 502/503 | Service port, EndpointSlice, backend readiness |
 | TLS error | Secret в правильном namespace, тип `kubernetes.io/tls`, key/cert, SAN и срок действия |
