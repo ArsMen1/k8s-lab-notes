@@ -2,11 +2,16 @@
 
 Это backend + Service + Ingress манифесты и локальный self-signed TLS. Для маршрутизации требуется Ingress Controller и соответствующий IngressClass.
 
-## Local kind: Traefik
+## Основной локальный вариант: kubeadm + Traefik
 
-Для локального кластера kind из репозитория есть [отдельная полноценная инструкция по Traefik + TLS](../../setup/ingress/README.md): установка pinned Helm chart, host port mappings 80/443, сертификат, проверки HTTP/HTTPS и cleanup. В этом варианте манифест Ingress использует класс `traefik`.
+Для основного одноузлового kubeadm-кластера используй [инструкцию Traefik + TLS](../../setup/ingress/README.md): установка pinned Helm chart, NodePort `30081/30443`, сертификат, проверки HTTP/HTTPS и cleanup. В этом варианте манифест Ingress использует класс `traefik`.
 
-## Other environments
+Узнай IP Ubuntu VM и обращайся к ней по этому адресу:
+
+- HTTP: `http://<VM_IP>:30081`
+- HTTPS: `https://<VM_IP>:30443`
+
+## Другие окружения
 
 Для Minikube один конкретный вариант controller: `minikube addons enable ingress`, затем дождись Pod в namespace ingress-nginx и проверь `kubectl get ingressclass`. У Minikube должен быть доступен адрес `minikube ip`.
 
@@ -14,31 +19,43 @@
 
 ## Apply backend
 
-    kubectl apply -f Manifests/ingress/namespace.yaml
-    kubectl apply -f Manifests/ingress/deployment.yaml
-    kubectl apply -f Manifests/ingress/service.yaml
-    kubectl rollout status deployment/web -n lab-p1-ingress
+```bash
+kubectl apply -f Manifests/ingress/namespace.yaml
+kubectl apply -f Manifests/ingress/deployment.yaml
+kubectl apply -f Manifests/ingress/service.yaml
+kubectl rollout status deployment/web -n lab-p1-ingress
+```
 
 ## Create test certificate
 
 Не коммить private key. Создай self-signed сертификат локально:
 
-    openssl req -x509 -nodes -days 2 -newkey rsa:2048 -keyout /tmp/lab-p1.key -out /tmp/lab-p1.crt -subj "/CN=app.lab.test" -addext "subjectAltName=DNS:app.lab.test"
-    kubectl create secret tls app-tls -n lab-p1-ingress \
-      --cert=/tmp/lab-p1.crt --key=/tmp/lab-p1.key \
-      --dry-run=client -o yaml | kubectl apply -f -
+```bash
+openssl req -x509 -nodes -days 2 -newkey rsa:2048 \
+  -keyout /tmp/lab-p1.key -out /tmp/lab-p1.crt \
+  -subj "/CN=app.lab.test" -addext "subjectAltName=DNS:app.lab.test"
+
+kubectl create secret tls app-tls -n lab-p1-ingress \
+  --cert=/tmp/lab-p1.crt --key=/tmp/lab-p1.key \
+  --dry-run=client -o yaml | kubectl apply -f -
+```
 
 Затем примени Ingress:
 
-    kubectl apply -f Manifests/ingress/ingress.yaml
-    kubectl get ingress -n lab-p1-ingress -o wide
-    kubectl describe ingress web -n lab-p1-ingress
+```bash
+kubectl apply -f Manifests/ingress/ingress.yaml
+kubectl get ingress -n lab-p1-ingress -o wide
+kubectl describe ingress web -n lab-p1-ingress
+```
 
-Проверка зависит от адреса controller. Для локального kind сценария смотри отдельную инструкцию; для другого кластера используй его адрес и Host header:
+Проверка для kubeadm + Traefik (замени `<VM_IP>` на IP Ubuntu VM):
 
-    curl -k --resolve app.lab.test:443:<controller-address> https://app.lab.test/
+```bash
+curl --resolve app.lab.test:30081:<VM_IP> http://app.lab.test:30081/
+curl --resolve app.lab.test:30443:<VM_IP> -k https://app.lab.test:30443/
+```
 
--k допустим только для self-signed учебного сертификата, не как production настройка. Проверь сертификат отдельно через openssl s_client.
+Флаг `-k` допустим только для self-signed учебного сертификата, не как production-настройка. Проверь сертификат отдельно через `openssl s_client`.
 
 ## RCA
 
