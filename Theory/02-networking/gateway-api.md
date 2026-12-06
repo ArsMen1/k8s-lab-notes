@@ -10,7 +10,7 @@ Gateway API — расширяемый набор Kubernetes API для L4/L7-м
 |---|---|---|---|
 | `GatewayClass` | Cluster | Указывает `spec.controllerName` и класс реализации | Controller существует, распознаёт класс; `Accepted=True` |
 | `Gateway` | Namespace | Запрашивает dataplane/listeners у выбранного класса | `Accepted=True`, `Programmed=True`, listener conditions, address |
-| `HTTPRoute` | Namespace | Описывает host/path/header matches и backendRefs | `Accepted=True`, `ResolvedRefs=True), parent status |
+| `HTTPRoute` | Namespace | Описывает host/path/header matches и backendRefs | `Accepted=True`, `ResolvedRefs=True`, parent status |
 | `Service` | Namespace | Логический backend приложения | Service port, selector, EndpointSlice, готовность Pod |
 
 Путь запроса: client → DNS/address Gateway → listener → HTTPRoute match → backendRef Service:port → EndpointSlice → Pod. Успех на одном звене не доказывает исправность следующего.
