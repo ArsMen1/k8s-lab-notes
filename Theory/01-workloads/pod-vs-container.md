@@ -198,7 +198,7 @@ containers:
 - Превышение memory limit обычно приводит к завершению контейнера по OOM.
 - При достижении CPU limit процесс может испытывать throttling, а не завершаться.
 
-Подробности: [CPU throttling](../../12-resources-qos/cpu-throttling.md) и заметки раздела ресурсов.
+Подробности: [CPU throttling](../12-resources-qos/cpu-throttling.md) и заметки раздела ресурсов.
 
 ### 3.6. Подключение томов: `volumeMounts`
 
@@ -288,6 +288,8 @@ Hook `preStop` может использоваться для дополните
 | `volumeDevices` | Подключение блочных устройств из томов |
 | `terminationMessagePath`, `terminationMessagePolicy` | Настройка получения сообщения о завершении контейнера |
 | `resizePolicy` | Поведение при изменении выделенных ресурсов контейнера |
+| `restartPolicy` | В актуальном Container API может переопределять политику перезапуска для отдельного контейнера; доступность зависит от версии Kubernetes и feature gate |
+| `restartPolicyRules` | Дополнительные правила перезапуска контейнера по коду завершения; доступность зависит от версии Kubernetes и feature gate |
 
 Полный перечень и точные типы полей смотри в [официальном Container API reference](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#Container).
 
@@ -359,7 +361,7 @@ spec:
 - **Sidecar-контейнер** в современной модели Kubernetes описывается как init container с `restartPolicy: Always`. Он запускается в порядке init containers, но продолжает работать вместе с основным приложением.
 - **`spec.ephemeralContainers`** — временные контейнеры, предназначенные прежде всего для диагностики уже существующего Pod. Это не обычный способ запуска приложения.
 
-Не путай `spec.restartPolicy` Pod с `restartPolicy` у sidecar в `initContainers`: у них разное назначение. Подробности — в официальных материалах [Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/), [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) и [Ephemeral Containers](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/).
+Не путай `spec.restartPolicy` Pod с container-level `restartPolicy`. В частности, `restartPolicy: Always` у элемента `initContainers` задаёт sidecar-поведение: такой контейнер продолжает работать вместе с приложением. В новых версиях Kubernetes API также поддерживает индивидуальную политику перезапуска обычных контейнеров и `restartPolicyRules`; перед использованием проверь версию кластера и состояние соответствующей feature gate. Подробности — в официальных материалах [Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/), [Sidecar Containers](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/) и [Ephemeral Containers](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/).
 
 ## 6. Как это помогает при troubleshooting
 
