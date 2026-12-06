@@ -62,6 +62,8 @@
 - [FailedMount / FailedAttachVolume](failedmount.md)
 - [Permission denied на volume](storage-permissions.md)
 - [Volume attach/detach зависает](storage-attach-detach.md)
+- [No space left: filesystem, inode или Node ephemeral storage](storage-capacity-and-inodes.md)
+- [Snapshot и восстановление PVC](storage-snapshot-restore.md)
 
 Для каждого инцидента сохрани timeline, impact, Events, состояние объекта, подтверждённый root cause, mitigation, validation и prevention. Не делай вывод по одному симптому. Перед командами проверяй kubectl context и namespace; не выводи Secret/credentials.
 

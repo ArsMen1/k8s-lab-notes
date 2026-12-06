@@ -26,7 +26,8 @@
 - `Theory/06-organization/` — Namespace, labels, selectors и annotations.
 - `Theory/07-crd/` — CRD, Custom Resources, schema, versioning, controllers и operators.
 - `Theory/08-cluster-admin/` — kubeadm, архитектура кластеров и обновления.
-- `Theory/09-storage/` … `14-networkpolicy/` — Storage, StatefulSet, RBAC, QoS, DNS/CoreDNS и NetworkPolicy.
+- `Theory/09-storage/` — подробный Storage-трек: Volumes, PV/PVC, StorageClass, CSI, topology, Linux filesystem, permissions, snapshots, performance и troubleshooting.
+- `Theory/10-statefulset/` … `14-networkpolicy/` — StatefulSet, RBAC, QoS, DNS/CoreDNS и NetworkPolicy.
 - `Theory/15-hpa/` и `16-observability/` — autoscaling и мониторинг.
 - `Theory/17-identity-access/` — LDAP, Active Directory, OIDC, Dex, Keycloak и интеграция с Kubernetes.
 - `Manifests/` — учебные рабочие и намеренно сломанные Kubernetes-манифесты.
