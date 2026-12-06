@@ -223,7 +223,7 @@ kubectl get pod payments-api -o yaml
 
 # Вывести имена контейнеров и их образы
 kubectl get pod payments-api \
-  -o jsonpath='{range .spec.containers[*]}{.name}{"  "}{.image}{"\\n"}{end}'
+  -o jsonpath='{range .spec.containers[*]}{.name}{"  "}{.image}{"\n"}{end}'
 
 # Посмотреть состояние контейнеров и события
 kubectl describe pod payments-api
