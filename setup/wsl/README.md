@@ -34,7 +34,7 @@ wsl -d Ubuntu-24.04
 ```bash
 sudo apt update
 sudo apt upgrade -y
-sudo apt install -y git curl ca-certificates openssh-client jq dnsutils iproute2
+sudo apt install -y git curl ca-certificates gnupg openssh-client jq dnsutils iproute2
 ```
 
 Репозиторий будем хранить внутри Linux home, а не в `/mnt/c`:
