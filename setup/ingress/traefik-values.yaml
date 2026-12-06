@@ -1,6 +1,6 @@
-# Traefik Helm chart values for the local kind cluster.
-# The IngressClass name is traefik, matching Manifests/ingress/ingress.yaml.
-# Chart version is pinned in the setup/ingress/README.md install command.
+# Traefik Helm chart values for the single-node kubeadm lab.
+# Access from the host through the VM IP and NodePorts 30081/30443.
+# Chart version is pinned in setup/ingress/README.md.
 service:
   spec:
     type: NodePort
