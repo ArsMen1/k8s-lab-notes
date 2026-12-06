@@ -350,9 +350,9 @@ NodePort открывает порт на IP-адресе узла. Для payme
 ```bash
 sudo systemctl status containerd kubelet --no-pager
 sudo journalctl -u kubelet -n 100 --no-pager
-sudo crictl info
-sudo crictl ps -a
-sudo crictl pods
+sudo ctr plugins ls
+sudo ctr -n k8s.io containers list
+sudo ctr -n k8s.io tasks list
 ip route
 ip link
 df -h
