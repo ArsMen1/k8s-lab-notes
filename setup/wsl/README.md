@@ -1,54 +1,23 @@
-# Подготовка Kubernetes-лаборатории на Windows через WSL2
+# Windows: WSL2, репозиторий и подключение к kubeadm-кластеру
 
-Эта инструкция проводит от чистой Windows-машины до рабочего локального кластера из этого репозитория. В результате у тебя будут Ubuntu в WSL2, Docker Desktop, инструменты Kubernetes и возможность запускать лаборатории из `k8s-lab-notes`.
+В Windows используем WSL2 как удобный Linux-терминал для Git, kubectl, Helm и работы с заметками. Сам Kubernetes работает **на одной отдельной Ubuntu Server VM**, где kubeadm управляет Control Plane и containerd.
 
-> **Область применения:** Windows 11 или актуальная Windows 10 x64, Ubuntu 24.04 LTS в WSL2 и Docker Desktop с WSL2 backend. Команды установки рассчитаны на Ubuntu. Для macOS/Linux используй общую [инструкцию setup](../README.md), а не этот маршрут.
+Не нужно создавать отдельные VM под Control Plane и Worker. Для начала достаточно одной Ubuntu VM. WSL2 — это рабочая оболочка на компьютере, а не дополнительный Kubernetes-узел.
 
-## Что в итоге будет установлено
-
-- **WSL2 + Ubuntu** — Linux-среда, из которой запускаются команды.
-- **Docker Desktop** — Docker Engine; Ubuntu подключается к нему через WSL Integration.
-- **Git, curl, OpenSSL** — работа с репозиторием и учебными лабораториями.
-- **kubectl + kind** — управление локальным Kubernetes-кластером.
-- **Terraform** — первый рекомендуемый способ создать кластер.
-- **Node.js + npm + Pulumi** — альтернативный способ создать тот же кластер через TypeScript.
-- **Helm** — нужен для лаборатории Ingress/Traefik.
-
-Terraform и Pulumi — альтернативы. Для первого запуска выбери Terraform; Pulumi можно установить и попробовать позже.
-
-## 0. Перед началом: проверь ресурсы и виртуализацию
-
-Для локального кластера с одной control-plane и одной worker-нодой желательно иметь:
-
-- аппаратную виртуализацию, включённую в BIOS/UEFI;
-- 4 доступных CPU-потока и не менее 8 ГБ RAM у компьютера;
-- свободное место для Ubuntu, Docker-образов и контейнеров. Практически лучше иметь хотя бы 30–40 ГБ свободного места на диске, где будут храниться данные WSL и Docker.
-
-Проверь свободное место в Windows до установки. WSL-дистрибутив и Docker Desktop используют виртуальные диски, которые растут по мере использования. Если системный диск почти заполнен, сначала освободи место или настрой размещение данных на другом диске. Не начинай скачивать Kubernetes-образы на диск, где осталось несколько гигабайт.
+Полная инструкция по созданию кластера находится в [setup/kubeadm/README.md](../kubeadm/README.md).
 
 ## 1. Установи WSL2 и Ubuntu
 
-Открой **PowerShell от имени администратора** и выполни:
+Открой PowerShell от имени администратора:
 
 ```powershell
 wsl --install -d Ubuntu-24.04
-```
-
-Если команда сообщает, что компоненты уже установлены, это нормально. При необходимости перезагрузи Windows. После установки откроется Ubuntu и попросит создать Linux-имя пользователя и пароль.
-
-Пароль вводится без отображения символов — это нормальное поведение Linux.
-
-Проверь из PowerShell:
-
-```powershell
 wsl --update
 wsl --set-default-version 2
-wsl --set-version Ubuntu-24.04 2
 wsl --list --verbose
-wsl --status
 ```
 
-В списке напротив Ubuntu-24.04 в колонке VERSION должна быть цифра `2`. Если дистрибутив уже установлен под другим именем, подставь его фактическое имя вместо `Ubuntu-24.04` в командах `wsl --set-version`, `wsl -d` и при настройке Docker Desktop.
+Если Ubuntu уже установлена под другим именем, не устанавливай второй дистрибутив без необходимости. Используй существующий. В столбце VERSION должно быть значение `2`.
 
 Запусти Ubuntu из меню Пуск или командой:
 
@@ -56,160 +25,45 @@ wsl --status
 wsl -d Ubuntu-24.04
 ```
 
-Коротко о файловой системе: каталог `/home/<пользователь>` находится внутри Linux-дистрибутива. Диски Windows доступны в Ubuntu обычно под `/mnt/c`, `/mnt/d` и т. д. Репозиторий для этой лаборатории будем хранить в Linux-домашнем каталоге, а не в `/mnt/c`: так обычно быстрее работают Git, Node.js и операции с большим количеством файлов.
+Если команда не находит дистрибутив, подставь имя из `wsl --list --verbose`.
 
-## 2. Установи Docker Desktop и подключи Ubuntu
+## 2. Подготовь WSL2
 
-1. Установи Docker Desktop для Windows с [официальной страницы Docker](https://docs.docker.com/desktop/setup/install/windows-install/).
-2. В настройках установки используй WSL 2 backend.
-3. Запусти Docker Desktop и дождись состояния **Engine running**.
-4. Открой **Settings → General** и проверь, что включён **Use the WSL 2 based engine**.
-5. Открой **Settings → Resources → WSL Integration** и включи интеграцию для установленного дистрибутива Ubuntu-24.04.
-6. Нажми **Apply & Restart**, если Docker Desktop предложит это сделать.
-
-Не устанавливай параллельно `docker.io` или отдельный Docker Engine внутрь Ubuntu для этого сценария. Здесь Docker Engine предоставляет Docker Desktop, а в Ubuntu мы используем интегрированный Docker CLI.
-
-Вернись в терминал Ubuntu и проверь:
-
-```bash
-docker version
-docker info
-docker run --rm hello-world
-```
-
-В `docker version` должны отображаться и Client, и Server. Команда `hello-world` должна скачать и запустить тестовый контейнер. Если команда `docker` не найдена или нет подключения к daemon, проверь WSL Integration и перезапусти Docker Desktop и Ubuntu.
-
-## 3. Подготовь Ubuntu и склонируй репозиторий
-
-Все следующие команды выполняй **в терминале Ubuntu**, если явно не указано иное.
-
-Обнови пакеты и установи базовые утилиты:
+В терминале Ubuntu:
 
 ```bash
 sudo apt update
 sudo apt upgrade -y
-sudo apt install -y \
-  ca-certificates curl wget gnupg lsb-release \
-  git openssl jq unzip tar gzip
+sudo apt install -y git curl ca-certificates openssh-client jq dnsutils iproute2
 ```
 
-Создай рабочую директорию и склонируй репозиторий:
+Репозиторий будем хранить внутри Linux home, а не в `/mnt/c`:
 
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-
 git clone https://github.com/ArsMen1/k8s-lab-notes.git
 cd k8s-lab-notes
 ```
 
-Убедись, что находишься в корне проекта:
+## 3. Установи kubectl и Helm в WSL2
+
+Установи kubectl из официального Kubernetes apt-репозитория. В этой инструкции используется ветка v1.37:
 
 ```bash
-pwd
-git status --short
-ls
-```
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 
-Путь должен оканчиваться на `/projects/k8s-lab-notes`. Если используешь VS Code, можно открыть проект из WSL командой `code .` (при установленном VS Code и расширении WSL).
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /' \
+  | sudo tee /etc/apt/sources.list.d/kubernetes.list
 
-## 4. Установи kubectl
-
-Команды ниже устанавливают актуальный stable kubectl для Linux x86-64 и проверяют контрольную сумму перед установкой:
-
-```bash
-cd /tmp
-KUBECTL_VERSION="$(curl -L -s https://dl.k8s.io/release/stable.txt)"
-curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
-curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl.sha256"
-
-echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
-sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
-rm -f kubectl kubectl.sha256
-
+sudo apt update
+sudo apt install -y kubectl
 kubectl version --client
 ```
 
-Если проверка SHA256 не завершилась сообщением `kubectl: OK`, не устанавливай скачанный файл — повтори загрузку и выясни причину.
-
-## 5. Установи kind
-
-Для воспроизводимости в этой инструкции используется kind v0.33.0. Команда выбирает бинарный файл под архитектуру текущей Ubuntu:
-
-```bash
-case "$(uname -m)" in
-  x86_64) KIND_ARCH=amd64 ;;
-  aarch64) KIND_ARCH=arm64 ;;
-  *) echo "Unsupported architecture: $(uname -m)"; exit 1 ;;
-esac
-
-curl -Lo /tmp/kind "https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-${KIND_ARCH}"
-chmod +x /tmp/kind
-sudo install /tmp/kind /usr/local/bin/kind
-rm -f /tmp/kind
-
-kind version
-```
-
-kind запускает Kubernetes-ноды как Docker-контейнеры. Поэтому до создания кластера Docker Desktop должен быть запущен и доступен из Ubuntu.
-
-## 6. Установи Terraform
-
-Добавь официальный репозиторий HashiCorp и установи Terraform:
-
-```bash
-wget -O- https://apt.releases.hashicorp.com/gpg \
-  | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(. /etc/os-release && echo "$VERSION_CODENAME") main" \
-  | sudo tee /etc/apt/sources.list.d/hashicorp.list
-
-sudo apt update
-sudo apt install -y terraform
-
-terraform version
-```
-
-Terraform — рекомендуемый первый путь создания кластера в этом репозитории.
-
-## 7. Установи Node.js и Pulumi (альтернативный путь)
-
-Этот раздел нужен только если хочешь запускать кластер через Pulumi. В проекте используется TypeScript.
-
-Установи Node.js LTS через nvm:
-
-```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
-source ~/.bashrc
-
-nvm install --lts
-nvm use --lts
-
-node --version
-npm --version
-```
-
-Установи Pulumi CLI:
-
-```bash
-curl -fsSL https://get.pulumi.com | sh
-export PATH="$HOME/.pulumi/bin:$PATH"
-
-echo 'export PATH="$HOME/.pulumi/bin:$PATH"' >> ~/.bashrc
-pulumi version
-```
-
-В этой лаборатории используем локальный backend Pulumi, чтобы не требовалась учётная запись Pulumi Cloud:
-
-```bash
-pulumi login --local
-```
-
-Состояние Pulumi при локальном backend хранится на этой машине в домашнем каталоге пользователя. Не удаляй его, пока не понимаешь, какие ресурсы и stack в нём учтены.
-
-## 8. Установи Helm и дополнительные утилиты для лабораторий
-
-Helm нужен, в частности, для установки Traefik в [лаборатории Ingress + TLS](../ingress/README.md).
+Установи Helm:
 
 ```bash
 curl -fsSL -o /tmp/get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
@@ -220,184 +74,118 @@ rm -f /tmp/get_helm.sh
 helm version
 ```
 
-Дополнительные сетевые утилиты пригодятся в упражнениях по DNS и диагностике:
+Docker Desktop и kind для основного сценария не нужны.
+
+## 4. Создай одну Ubuntu Server VM с kubeadm
+
+Создай одну VM в Hyper-V или VirtualBox и установи Ubuntu Server 24.04 LTS. Рекомендуемые начальные ресурсы:
+
+- 4 vCPU;
+- 6 ГБ RAM (8 ГБ, если Windows и другие приложения позволяют);
+- динамический диск 50 ГБ, размещённый на диске с достаточным свободным местом;
+- сетевой интерфейс, через который WSL2 сможет обращаться к VM.
+
+Включи SSH Server во время установки Ubuntu либо установи его позже на VM:
 
 ```bash
-sudo apt install -y dnsutils iproute2 iputils-ping netcat-openbsd
+sudo apt update
+sudo apt install -y openssh-server
+sudo systemctl enable --now ssh
 ```
 
-## 9. Проверь инструменты перед созданием кластера
-
-Выполни из Ubuntu:
+На VM узнай её адрес:
 
 ```bash
-docker version
-docker info
-git --version
-kubectl version --client
-kind version
-terraform version
-helm version
-node --version
-npm --version
-pulumi version
+ip -br -4 address
 ```
 
-Если ты не устанавливал Pulumi или Helm, соответствующие проверки можно пропустить, когда эти инструменты не нужны для выбранной лаборатории.
-
-Перед продолжением убедись, что Docker показывает Server и команда `docker info` завершается без ошибки.
-
-## 10. Создай локальный Kubernetes-кластер
-
-В репозитории есть два способа создать кластер. **Используй только один из них для конкретного кластера. Не создавай кластер сначала Terraform, а затем Pulumi поверх того же имени.**
-
-### Вариант A — Terraform (рекомендуемый первый запуск)
+Выбери адрес, доступный из WSL2. Проверь соединение из WSL:
 
 ```bash
-cd ~/projects/k8s-lab-notes/setup/terraform
-
-terraform init
-terraform validate
-terraform plan
+ssh <LINUX_USER>@<VM_IP>
 ```
 
-Внимательно проверь план. Для создания локального кластера подтверди:
+Если SSH не подключается, сначала проверь сетевой режим VM и доступность адреса. Не продолжай настройку kubeadm, пока WSL2 не может подключиться к VM по SSH.
+
+## 5. Установи Kubernetes на VM
+
+Подключись по SSH:
 
 ```bash
-terraform apply
+ssh <LINUX_USER>@<VM_IP>
 ```
 
-Terraform вызывает установленный `kind` и создаёт кластер `k8s-lab`. Учебные приложения и манифесты автоматически не устанавливаются.
+Затем выполни шаги из разделов 2–7 [инструкции kubeadm](../kubeadm/README.md):
 
-### Вариант B — Pulumi
+1. подготовь Linux: swap, kernel modules и sysctl;
+2. установи и настрой containerd;
+3. установи kubeadm, kubelet и kubectl;
+4. выполни `kubeadm init`, указав доступный IP VM;
+5. установи Flannel;
+6. сними taint Control Plane, чтобы на единственном узле запускались учебные Pods.
 
-Если выбираешь Pulumi, перейди в его каталог:
+Все эти действия выполняются **внутри VM**, а не в WSL2.
+
+## 6. Скопируй kubeconfig в WSL2
+
+После успешной настройки кластера на VM выполни:
 
 ```bash
-cd ~/projects/k8s-lab-notes/setup/pulumi
-
-npm install
-pulumi stack init dev
-pulumi config set clusterName k8s-lab
-pulumi preview
-pulumi up
+cp "$HOME/.kube/config" "$HOME/k8s-lab-admin.conf"
+chmod 600 "$HOME/k8s-lab-admin.conf"
 ```
 
-Проверь preview перед подтверждением. Если stack `dev` уже существует в локальном backend, повторно выполнять `pulumi stack init dev` не нужно — выбери существующий stack командой `pulumi stack select dev`.
-
-## 11. Подключи kubectl к созданному кластеру
-
-Обе реализации сохраняют отдельный kubeconfig в `setup/.kube/kubeconfig`. Из корня репозитория выполни:
+Выйди из SSH-сессии. В терминале WSL2:
 
 ```bash
-cd ~/projects/k8s-lab-notes
-export KUBECONFIG="$PWD/setup/.kube/kubeconfig"
+mkdir -p ~/.kube
+scp <LINUX_USER>@<VM_IP>:~/k8s-lab-admin.conf ~/.kube/k8s-lab.conf
+chmod 600 ~/.kube/k8s-lab.conf
 
+export KUBECONFIG="$HOME/.kube/k8s-lab.conf"
 kubectl config current-context
 kubectl get nodes -o wide
 kubectl get pods -A
 ```
 
-Ожидаемый контекст — `kind-k8s-lab`. Должны появиться две ноды: control-plane и worker. Системные Pods Kubernetes должны перейти в состояние Running.
-
-Переменная `KUBECONFIG` действует только в текущем терминале. Если откроешь новую вкладку Ubuntu, повтори команды из корня репозитория:
+Если команды выполняются в новом окне WSL2, снова установи переменную:
 
 ```bash
-cd ~/projects/k8s-lab-notes
-export KUBECONFIG="$PWD/setup/.kube/kubeconfig"
+export KUBECONFIG="$HOME/.kube/k8s-lab.conf"
 ```
 
-Перед любыми командами изменения ресурсов проверяй контекст. Если контекст не `kind-k8s-lab` или файл kubeconfig отсутствует — остановись и разберись с причиной.
+Kubeconfig содержит административные credentials. Не публикуй его, не отправляй другим людям и не добавляй в Git.
 
-## 12. Запускай лаборатории репозитория
+## 7. Проверка связи с кластером
 
-Теперь окружение готово. Команды ниже показывают общий принцип; конкретная лаборатория может иметь собственный порядок применения манифестов и prerequisites.
-
-### Пример: payments-api
-
-Из корня репозитория, с установленным `KUBECONFIG`:
+Из WSL2:
 
 ```bash
-kubectl apply -f Manifests/payments-api/namespace.yaml
-kubectl apply -f Manifests/payments-api/configmap.yaml
-kubectl apply -f Manifests/payments-api/secret.yaml
-kubectl apply -f Manifests/payments-api/service.yaml
-kubectl apply -f Manifests/payments-api/deployment.yaml
-
-kubectl -n payments get deploy,rs,pods,svc
+kubectl cluster-info
+kubectl get nodes -o wide
+kubectl get pods -A
 ```
 
-### Пример: Ingress + TLS
+Если `kubectl` не может подключиться к API Server, проверь:
 
-Сначала проверь, что кластер создан с актуальным `setup/kind-config.yaml`, затем следуй [отдельной инструкции Ingress + TLS](../ingress/README.md). Она использует Helm и OpenSSL, устанавливает Traefik и создаёт временный self-signed сертификат.
+- IP-адрес VM в поле `server:` файла kubeconfig;
+- доступность VM по SSH;
+- доступность TCP/6443 из WSL2;
+- статус kubelet и containerd на VM.
 
-### Остальные упражнения
+## 8. Доступ к приложениям
 
-- [Карта теории](../../Theory/README.md)
-- [Лаборатории](../../labs/)
-- [Ручное развёртывание и общие правила](../README.md)
+Для доступа к NodePort используй IP VM, а не `localhost`:
 
-Не применяй все YAML-файлы репозитория одной командой. Внутри есть намеренно сломанные манифесты для troubleshooting, а некоторые упражнения рассчитаны на отдельные namespace или предварительные условия. Читай README конкретной лаборатории и проверяй текущий контекст.
+- `http://<VM_IP>:30080` — пример NodePort payments-api;
+- `http://<VM_IP>:30081` — Traefik HTTP;
+- `https://<VM_IP>:30443` — Traefik HTTPS.
 
-## 13. Удаление кластера
+Если доступ не работает, проверь Service, NodePort и firewall VM. Не открывай эти порты в интернет.
 
-Удаляй кластер тем же инструментом, которым создавал его.
+## Важно
 
-### Если кластер создан Terraform
-
-```bash
-cd ~/projects/k8s-lab-notes/setup/terraform
-terraform plan -destroy
-terraform destroy
-```
-
-### Если кластер создан Pulumi
-
-```bash
-cd ~/projects/k8s-lab-notes/setup/pulumi
-pulumi stack select dev
-pulumi preview --diff
-pulumi destroy
-```
-
-Удаление кластера уничтожает Kubernetes-ресурсы внутри него. Сначала убедись, что в нём нет данных или приложений, которые нужно сохранить.
-
-Не удаляй вручную `setup/.kube/kubeconfig`, Terraform state или каталог Pulumi state как способ «почистить кластер»: сначала используй соответствующий IaC-инструмент, чтобы он корректно удалил созданные ресурсы.
-
-## Частые проблемы
-
-| Симптом | Что проверить |
-|---|---|
-| `docker: command not found` в Ubuntu | Docker Desktop установлен и включена WSL Integration для нужного дистрибутива |
-| `Cannot connect to the Docker daemon` | Docker Desktop запущен, выбран Linux containers mode, WSL Integration включена |
-| kind не может скачать node image | Интернет, Docker Desktop, свободное место на диске Docker |
-| `kubectl` подключается не туда | `echo "$KUBECONFIG"`, `kubectl config current-context`; используй kubeconfig лаборатории |
-| Terraform не находит `kind` | `command -v kind`; проверь, что `/usr/local/bin` есть в PATH |
-| Pulumi не находит Node.js | `source ~/.bashrc`, затем `node --version` |
-| Нет места на диске | Проверь `df -h` в Ubuntu и свободное место в Windows; проверь расположение данных Docker Desktop |
-| Порты 80/443 заняты | Проверь локальные службы Windows/WSL; port mappings описаны в `setup/kind-config.yaml` |
-
-## Полезные команды WSL
-
-Эти команды выполняются **в PowerShell**, не в Ubuntu:
-
-```powershell
-wsl --list --verbose
-wsl --status
-wsl --update
-wsl --shutdown
-```
-
-`wsl --shutdown` останавливает все запущенные WSL-дистрибутивы. Перед этим сохрани работу в терминалах и останови процессы, которые не должны быть прерваны.
-
-## Официальная документация
-
-- [Установка WSL — Microsoft](https://learn.microsoft.com/windows/wsl/install)
-- [Настройка WSL development environment — Microsoft](https://learn.microsoft.com/windows/wsl/setup/environment)
-- [Docker Desktop: WSL 2 backend и интеграция](https://docs.docker.com/desktop/features/wsl/)
-- [Установка kubectl в Linux — Kubernetes](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)
-- [kind Quick Start](https://kind.sigs.k8s.io/docs/user/quick-start)
-- [Установка Terraform — HashiCorp](https://developer.hashicorp.com/terraform/install)
-- [Установка Pulumi CLI](https://www.pulumi.com/docs/install/)
-- [Установка Helm](https://helm.sh/docs/intro/install/)
-- [Установка nvm](https://github.com/nvm-sh/nvm)
+- WSL2 — терминал и рабочее место для репозитория; Kubernetes-узел — одна Ubuntu Server VM.
+- Для основного маршрута не устанавливай Docker Desktop и kind.
+- Не применяй все манифесты репозитория подряд: часть файлов намеренно содержит ошибки для лабораторий.
+- Несколько узлов добавим только для упражнений, где они действительно необходимы.
