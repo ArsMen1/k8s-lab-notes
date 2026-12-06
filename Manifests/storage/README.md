@@ -1,25 +1,45 @@
 # Storage manifests
 
-Учебные ресурсы для PV/PVC/CSI. Применяй только в тестовом namespace после проверки подходящего default StorageClass.
+Учебные ресурсы для PV/PVC/CSI. Перед применением проверь контекст и используй только disposable учебный кластер.
 
-    kubectl get storageclass
-    kubectl get csidrivers
-    kubectl get csinodes
+## Проверка возможностей кластера
 
-Если default StorageClass отсутствует, PVC без storageClassName может остаться Pending. Не подставляй случайное имя класса.
+```bash
+kubectl config current-context
+kubectl get nodes -o wide
+kubectl get storageclass
+kubectl get csidrivers
+kubectl get csinodes
+```
 
-    kubectl apply -f Manifests/storage/namespace.yaml
-    kubectl apply -f Manifests/storage/pvc.yaml
-    kubectl get pvc -n lab-p0 -w
-    kubectl apply -f Manifests/storage/pod.yaml
+Если default StorageClass отсутствует, PVC без `storageClassName` может остаться Pending. Не подставляй случайное имя класса. StorageClass и CSI driver в этом каталоге не устанавливаются: их предоставляет инфраструктура кластера.
 
-StorageClass и CSI driver здесь не создаются: их предоставляет инфраструктура кластера. Не создавай фиктивный provisioner. Удаляй PVC только после проверки reclaimPolicy и ненужности данных.
+## Базовый dynamic PVC сценарий
 
-## Static PV и CSI StorageClass examples
+```bash
+kubectl apply -f Manifests/storage/namespace.yaml
+kubectl apply -f Manifests/storage/pvc.yaml
+kubectl get pvc -n lab-p0 -w
+kubectl describe pvc <claim> -n lab-p0
+kubectl apply -f Manifests/storage/pod.yaml
+kubectl describe pod <pod> -n lab-p0
+```
 
-Файлы с суффиксом .yaml.example намеренно не применяются через kubectl apply -f каталога.
+Сверь фактические имена ресурсов в YAML перед выполнением. Не считай `kubectl apply -f <directory>/` зависимостно-безопасным порядком. Не применяй весь репозиторий целиком.
 
-- storageclass-template.yaml.example — шаблон StorageClass. Замени provisioner и parameters по документации установленного CSI driver. Не создавай выдуманный provisioner.
-- pv-local-example.yaml.example и pvc-local-example.yaml.example — пример static local PV только для single-node disposable cluster. Нужно заранее создать каталог на node и заменить hostname. Local PV привязан к Node и не является переносимым сетевым хранилищем.
+## Примеры, которые не являются готовыми к применению
 
-CSI Driver и CSI Nodes обычно устанавливаются/регистрируются платформенной командой или vendor chart. Проверяй их через kubectl get csidrivers и kubectl get csinodes; не пытайся создавать эти объекты как замену установке драйвера.
+Файлы с суффиксом `.yaml.example` намеренно не применяются через `kubectl apply -f` каталога.
+
+- `storageclass-template.yaml.example` — шаблон StorageClass. Замени provisioner и parameters по документации установленного CSI driver.
+- `pv-local-example.yaml.example` и `pvc-local-example.yaml.example` — static local PV для disposable single-node cluster. Нужно заранее создать каталог на Node и заменить hostname. Local PV привязан к Node и не является переносимым сетевым хранилищем.
+
+Не создавай фиктивный provisioner: наличие StorageClass с неверным именем driver не создаёт storage backend. CSI Driver/Node Plugin устанавливается и регистрируется платформенной командой или vendor chart.
+
+## Что не входит в kind по умолчанию
+
+Обычный kind-кластер сам по себе не предоставляет полноценный cloud CSI attach/detach, vendor snapshots или managed block/file storage. Для этих тем нужна подходящая CSI-интеграция и backend. Локальный provisioner, если он установлен, не доказывает работу облачного storage lifecycle.
+
+## Очистка
+
+Перед удалением проверь Pod, PVC, PV, reclaimPolicy и backend volume. Удаление PVC при reclaimPolicy Delete может удалить физический volume и данные. Не удаляй PVC/PV автоматически в cleanup-скриптах без явного подтверждения, что данные disposable.
