@@ -19,7 +19,7 @@
 
 - `Theory/00-overview/` — основы, карта обучения и открытые вопросы.
 - `Theory/01-workloads/` — Pod, Deployment, DaemonSet, probes и rollout.
-- `Theory/02-networking/` — Service, EndpointSlice, Ingress, API groups.
+- `Theory/02-networking/` — Service, EndpointSlice, Ingress, API groups и [Calico networking](Theory/02-networking/calico/README.md).
 - `Theory/03-scheduling/` — scheduler, taints, tolerations и affinity.
 - `Theory/04-config/` — ConfigMap, Secret, 12-factor и Spring Config.
 - `Theory/05-operations/` — kubectl, диагностика, [Ansible troubleshooting](Theory/05-operations/ansible-troubleshooting.md) и порядок применения манифестов.

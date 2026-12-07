@@ -6,7 +6,7 @@
 |---|---|
 | `00-overview` | Основы Kubernetes, базовые объекты, [learning path](00-overview/learning-path.md), открытые вопросы |
 | `01-workloads` | Pod, Deployment, ReplicaSet, DaemonSet, probes, rolling update |
-| `02-networking` | Service, EndpointSlice, типы Service, путь трафика, Ingress, [Gateway API](02-networking/gateway-api.md), [API groups](02-networking/api-groups.md) |
+| `02-networking` | Service, EndpointSlice, типы Service, путь трафика, Ingress, [Gateway API](02-networking/gateway-api.md), [API groups](02-networking/api-groups.md), [Calico](02-networking/calico/README.md) |
 | `03-scheduling` | Scheduler, taints, tolerations, affinity |
 | `04-config` | ConfigMap, Secret, двенадцатифакторное приложение, Spring Config Server |
 | `05-operations` | [Введение в kubectl для начинающих](05-operations/kubectl-basics.md), устройство клиента, диагностика, [шпаргалка kubectl](05-operations/cheatsheet.md), [Ansible: мониторинг и troubleshooting](05-operations/ansible-troubleshooting.md), порядок применения манифестов |
@@ -44,3 +44,4 @@ P0 означает, что теория, примеры манифестов и
 Начальная точка: [общий маршрут обучения](00-overview/learning-path.md).
 
 | P1 | Gateway API | [Теория](02-networking/gateway-api.md) · [Troubleshooting lab: 404/503](../labs/troubleshooting/gateway-api-404-503.md) · [Официальная документация](https://gateway-api.sigs.k8s.io/docs/introduction/) |
+| Дополнительно | Calico | [Обзор и маршрут изучения](02-networking/calico/README.md) · Архитектура, routing, IPAM, policy и troubleshooting |
