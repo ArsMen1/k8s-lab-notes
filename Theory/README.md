@@ -44,3 +44,4 @@ P0 означает, что теория, примеры манифестов и
 Начальная точка: [общий маршрут обучения](00-overview/learning-path.md).
 
 | P1 | Gateway API | [Теория](02-networking/gateway-api.md) · [Troubleshooting lab: 404/503](../labs/troubleshooting/gateway-api-404-503.md) · [Официальная документация](https://gateway-api.sigs.k8s.io/docs/introduction/) |
+| Дополнительно | Calico | [Обзор и маршрут изучения](02-networking/calico/README.md) · Архитектура, routing, IPAM, policy и troubleshooting |
