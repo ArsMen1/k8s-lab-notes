@@ -19,8 +19,6 @@
 - [Управление кластером и Kubernetes API](#cluster-management)
 - [Связанные материалы](#related-materials)
 
-**Отдельный словарь:** [CRD glossary](../07-crd/10-glossary.md) — специальные термины CRD, Custom Resources, schema, conversion и operators.
-
 ---
 
 <a id="workloads"></a>
@@ -157,7 +155,6 @@ DNS-сервер, который часто используется в Kubernet
 ### Flannel
 
 CNI-сетевое решение, которое предоставляет Pod networking, обычно с использованием overlay-сети. Flannel не является полной заменой всем возможностям Calico и не предоставляет эквивалентный ему набор policy-функций.
-
 ### Gateway
 
 Ресурс Gateway API, который запрашивает сетевую точку входа и описывает listeners: протоколы, порты, hostname, TLS и допустимые Route.
@@ -317,8 +314,7 @@ Namespaced-запрос пользователя на хранилище: объ
 
 Cluster-scoped объект, отражающий запрос/состояние attach тома к Node для драйверов, которым требуется отдельная операция подключения.
 
-<a id="scheduling-resources"></a>
-## 4. Планирование и ресурсы (Scheduling & Resources)
+<a id="scheduling-resources"></a>## 4. Планирование и ресурсы (Scheduling & Resources)
 
 ### CPU throttling
 
@@ -478,7 +474,6 @@ Cluster-scoped объект, отражающий запрос/состояни�
 - **Audience (`aud`)** — получатель или набор получателей, для которых предназначен токен.
 
 Несовпадение issuer или audience может привести к отказу аутентификации.
-
 ### LDAP (Lightweight Directory Access Protocol)
 
 Протокол доступа к службе каталогов. Используется для поиска пользователей, групп и других записей, а также для проверки учётных данных в поддерживаемых схемах.
@@ -524,7 +519,7 @@ Identity для процессов и Pod внутри Kubernetes. Исполь�
 
 ### Admission Controller и Admission Webhook
 
-Механизмы API Server, которые участвуют в обработке запросов на создание/изменение объектов. Webhook может выполнять дополнительную проверку или изменение объекта до сохранения.
+Механизмы API Server, которые участвуют в обработке запросов на создание/изменение объектов. Admission Controller — этап admission-обработки; Admission Webhook — внешний HTTP(S)-обработчик, который API Server вызывает по настроенным правилам. Webhook может изменять объект или проверять его перед сохранением.
 
 ### Annotation
 
@@ -533,6 +528,10 @@ Identity для процессов и Pod внутри Kubernetes. Исполь�
 ### API Group и API Version
 
 API Group объединяет связанные ресурсы, а API Version указывает версию API для конкретного ресурса. Поле `apiVersion` в манифесте обычно содержит группу и версию, например `apps/v1`.
+
+### CEL (Common Expression Language)
+
+Язык выражений, который CRD может использовать для дополнительных правил валидации полей. Такие правила задаются в schema через `x-kubernetes-validations` и вычисляются API Server; CEL не заменяет всю OpenAPI-схему.
 
 ### Condition
 
@@ -546,12 +545,26 @@ API Group объединяет связанные ресурсы, а API Version
 
 Компонент control plane или расширения, который наблюдает за ресурсами и выполняет действия для сближения фактического состояния с желаемым. Контроллер обычно работает циклом reconciliation.
 
+### Conversion Webhook
+
+Внешний HTTPS-сервис, который API Server вызывает для преобразования Custom Resource между версиями API, когда для CRD настроена стратегия конвертации `Webhook`. Он должен сохранять смысл данных при преобразовании между представлениями одного объекта.
+
+- Подробнее: [Жизненный цикл версий CRD](../07-crd/05-api-lifecycle.md)
+
 ### CRD и Custom Resource (CR)
 
-- **CRD (CustomResourceDefinition)** — регистрирует новый тип ресурса в Kubernetes API.
-- **Custom Resource (CR)** — конкретный объект этого типа.
+- **CRD (CustomResourceDefinition)** — ресурс Kubernetes, который регистрирует новый тип в Kubernetes API и задаёт его schema, scope и версии.
+- **Custom Resource (CR)** — конкретный объект зарегистрированного через CRD типа.
 
-CRD добавляет API-тип, но не добавляет автоматически логику, которая должна его обрабатывать: для этого обычно нужен controller/operator.
+CRD определяет тип и правила API, но не добавляет автоматически бизнес-логику обработки объекта: для этого обычно нужен controller/operator. Удаление одного CR удаляет только этот объект; удаление CRD удаляет сам тип API и может привести к удалению всех CR этого типа.
+
+- Подробнее: [Что такое CRD](../07-crd/01-what-is-crd.md) · [Custom Resource](../07-crd/02-custom-resource.md) · [Безопасное удаление CRD](../07-crd/09-crd-deletion-and-data-safety.md)
+
+### Defaulting
+
+Механизм установки значений по умолчанию для полей объекта, если пользователь их не указал. Для CRD defaults задаются в OpenAPI v3 Schema и применяются API Server в соответствии с правилами defaulting.
+
+- Подробнее: [Validation и Defaulting](../07-crd/04-validation-and-defaulting.md)
 
 ### etcd
 
@@ -598,15 +611,23 @@ CLI-клиент Kubernetes API. Отправляет запросы к API Serv
 
 YAML- или JSON-описание Kubernetes-объекта. Манифест задаёт желаемую конфигурацию; сам файл ничего не создаёт, пока его не отправили в API, например через `kubectl apply`.
 
+### Mutating Webhook
+
+Admission Webhook, который может изменить объект во время admission-обработки до его сохранения. Например, он может добавить значения или метаданные, отсутствующие в исходном запросе.
+
 ### Node
 
 Машина (виртуальная или физическая), на которой Kubernetes запускает Pod. Node может выполнять роль control plane, worker или совмещать роли в учебной конфигурации.
 
+### OpenAPI v3 Schema
+
+Схема, описывающая структуру Custom Resource, типы полей, допустимые значения, обязательные поля и ограничения. Для CRD используется поддерживаемое Kubernetes подмножество OpenAPI v3 Schema.
+
+- Подробнее: [Schema CRD](../07-crd/03-crd-schema.md)
+
 ### Operator
 
 Подход к автоматизации управления приложением или инфраструктурой через Kubernetes API. Обычно Operator сочетает Custom Resources и один или несколько controllers с предметной логикой.
-
-- Термины CRD подробнее: [CRD glossary](../07-crd/10-glossary.md)
 
 ### OwnerReference и Garbage Collector
 
@@ -621,6 +642,23 @@ OwnerReference описывает отношение владения между
 - **Resource** — тип сущности Kubernetes API, например pods или deployments.
 - **Object** — конкретный экземпляр ресурса, например Pod с определённым именем и namespace.
 
+### Resource Scope
+
+Область видимости ресурса, задаваемая в CRD через `spec.scope`: `Namespaced` означает, что Custom Resources принадлежат namespace, а `Cluster` — что они существуют на уровне всего кластера.
+
+### Schema Validation
+
+Проверка Custom Resource на соответствие OpenAPI v3 Schema и заданным ограничениям. API Server отклоняет объект, который не проходит schema validation; дополнительные межполевые правила могут задаваться через CEL.
+
+### Served Version и Storage Version
+
+- **Served version** — версия CRD, через которую API Server принимает запросы и отдаёт объекты (`served: true`).
+- **Storage version** — одна версия CRD, в которой API Server сохраняет новые или обновляемые объекты в etcd (`storage: true`).
+
+Served и storage version могут различаться. Изменение storage version само по себе не означает, что все ранее сохранённые объекты уже переписаны в новую версию.
+
+- Подробнее: [Жизненный цикл версий CRD](../07-crd/05-api-lifecycle.md)
+
 ### Spec и Status
 
 - **spec** — желаемая конфигурация объекта, которую задаёт пользователь или другой контроллер.
@@ -628,10 +666,24 @@ OwnerReference описывает отношение владения между
 
 Не путай успешное принятие spec API Server с успешной работой приложения.
 
+### status.storedVersions
+
+Поле в `status` объекта CRD со списком версий, которые Kubernetes учитывает как использовавшиеся для хранения Custom Resources. Это важная информация при миграции storage version, но само поле не доказывает, что каждый существующий объект прямо сейчас физически хранится в каждой из перечисленных версий.
+
+### Validating Webhook
+
+Admission Webhook, который проверяет объект и может отклонить запрос, если объект не соответствует дополнительным правилам. В отличие от Mutating Webhook, его назначение — проверка, а не изменение объекта.
+
+### Version Conversion
+
+Преобразование представления Custom Resource между версиями одного API-типа. Может выполняться встроенной стратегией `None` или через Conversion Webhook, если требуется преобразовать структуру данных.
+
+### Watch
+
+Режим Kubernetes API, позволяющий клиенту получать поток событий об изменениях ресурсов после начальной выборки. Controllers используют watch, чтобы реагировать на создание, обновление и удаление объектов, а не опрашивать API непрерывно.
+
 <a id="related-materials"></a>
 ## Связанные материалы
 
 - [Основной маршрут обучения](learning-path.md)
 - [Теория Kubernetes](../README.md)
-- [CRD glossary](../07-crd/10-glossary.md) — специализированные термины CRD, schema, conversion и operators.
-
