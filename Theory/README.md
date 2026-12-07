@@ -5,7 +5,7 @@
 | Трек | Содержание |
 |---|---|
 | `00-overview` | Основы Kubernetes, [глоссарий](00-overview/glossary-core-objects.md), базовые объекты, [learning path](00-overview/learning-path.md), открытые вопросы |
-| `01-workloads` | Pod, Deployment, ReplicaSet, DaemonSet, probes, rolling update |
+| `01-workloads` | Pod, Deployment, ReplicaSet, DaemonSet, [Job и CronJob](01-workloads/job-and-cronjob.md), probes, rolling update |
 | `02-networking` | Service, EndpointSlice, типы Service, путь трафика, Ingress, [Gateway API](02-networking/gateway-api.md), [API groups](02-networking/api-groups.md), [Calico](02-networking/calico/README.md) |
 | `03-scheduling` | Scheduler, taints, tolerations, affinity |
 | `04-config` | ConfigMap, Secret, двенадцатифакторное приложение, Spring Config Server |
