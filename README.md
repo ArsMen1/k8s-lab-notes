@@ -17,7 +17,7 @@
 
 ## Структура
 
-- `Theory/00-overview/` — основы, карта обучения и открытые вопросы.
+- `Theory/00-overview/` — основы, [глоссарий Kubernetes](Theory/00-overview/glossary-core-objects.md), карта обучения и открытые вопросы.
 - `Theory/01-workloads/` — Pod, Deployment, DaemonSet, probes и rollout.
 - `Theory/02-networking/` — Service, EndpointSlice, Ingress, API groups и [Calico networking](Theory/02-networking/calico/README.md).
 - `Theory/03-scheduling/` — scheduler, taints, tolerations и affinity.
