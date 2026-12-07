@@ -29,7 +29,7 @@
 Ресурс для управления stateless-приложениями через ReplicaSet. Поддерживает rollout, обновление и rollback. Сам по себе Rolling Update не гарантирует отсутствие простоя: доступность зависит от readiness probes, количества реплик, ресурсов, `maxUnavailable` / `maxSurge` и поведения приложения.
 
 - Иерархия: Deployment → ReplicaSet → Pods.
-- Подробнее: [[deployment-vs-replicaset]] · [[rolling-update]]
+- Подробнее: [Deployment vs ReplicaSet](../01-workloads/deployment-vs-replicaset.md) · [Rolling Update](../01-workloads/rolling-update.md)
 
 ### StatefulSet
 
@@ -39,7 +39,7 @@
 
 Контроллер, который обеспечивает запуск Pod на каждой подходящей Node. Используется для node-level агентов: CNI, логирования, мониторинга и storage plugins. Не обязательно запускает Pod буквально на каждой Node: влияют nodeSelector, affinity, taints и tolerations.
 
-- Подробнее: [[daemonset-explained]]
+- Подробнее: [DaemonSet](../01-workloads/daemonset-explained.md)
 
 ### Job и CronJob
 
@@ -64,7 +64,7 @@
 
 Readiness не перезапускает контейнер, а liveness не является проверкой доступности приложения для пользователей.
 
-- Подробнее: [[health-probes]]
+- Подробнее: [Probes](../01-workloads/health-probes.md)
 
 ---
 
@@ -77,7 +77,7 @@ Readiness не перезапускает контейнер, а liveness не �
 - **ClusterIP** — виртуальный IP внутри кластера.
 - **NodePort** — порт, открываемый на Node.
 - **LoadBalancer** — интеграция с внешним балансировщиком, если её поддерживает инфраструктура.
-- Подробнее: [[why-service]] · [[service-types]]
+- Подробнее: [Service](../02-networking/why-service.md) · [Типы Service](../02-networking/service-types.md)
 
 ### Endpoint и EndpointSlice
 
@@ -86,7 +86,7 @@ Readiness не перезапускает контейнер, а liveness не �
 
 При диагностике проверяй EndpointSlice: наличие Service ещё не означает, что у него есть готовые backend Pod.
 
-- Подробнее: [[where-are-endpoints-stored]]
+- Подробнее: [EndpointSlice](../02-networking/where-are-endpoints-stored.md)
 
 ### Ingress (ресурс)
 
@@ -100,7 +100,7 @@ Kubernetes API-ресурс, описывающий правила входящ�
 
 Набор Kubernetes API для описания L4/L7-маршрутизации. Для HTTP-сценариев часто используются GatewayClass, Gateway и HTTPRoute. Gateway API — это API-модель, а не готовый прокси или контроллер.
 
-- Подробнее: [[gateway-api]]
+- Подробнее: [Gateway API](../02-networking/gateway-api.md)
 
 ### GatewayClass
 
@@ -150,7 +150,7 @@ Cluster-scoped ресурс Gateway API, который указывает ре�
 
 Сетевой и security-проект для Kubernetes. Может обеспечивать CNI, IPAM, маршрутизацию и enforcement сетевых политик. Возможности зависят от dataplane и конфигурации; сам факт установки Calico не означает, что используется BGP, VXLAN или eBPF.
 
-- Подробнее: [[calico/README]]
+- Подробнее: [Calico](../02-networking/calico/README.md)
 
 ### Flannel
 
@@ -200,7 +200,7 @@ CNI-сетевое решение, которое предоставляет Pod
 
 Стандартный Kubernetes API для ограничения входящего и исходящего трафика Pod. Наличие объекта NetworkPolicy само по себе не гарантирует enforcement: сетевой plugin должен поддерживать эту функцию.
 
-- Подробнее: [[../14-networkpolicy/README]]
+- Подробнее: [NetworkPolicy](../14-networkpolicy/README.md)
 
 ### L3 / L4 / L7
 
@@ -214,7 +214,7 @@ CNI-сетевое решение, которое предоставляет Pod
 
 DNS-сервер, который часто используется в Kubernetes для разрешения имён Service и других DNS-запросов внутри кластера. Ошибка DNS может быть вызвана как самим CoreDNS, так и сетевой связностью, upstream DNS или некорректным именем.
 
-- Подробнее: [[../13-dns-coredns/README]]
+- Подробнее: [CoreDNS](../13-dns-coredns/README.md)
 
 ### Headless Service
 
@@ -293,7 +293,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 - **RPO (Recovery Point Objective)** — максимально допустимая потеря данных, выраженная временем.
 - **RTO (Recovery Time Objective)** — целевое время восстановления сервиса после сбоя.
 
-- Подробнее: [[../09-storage/README]]
+- Подробнее: [Storage](../09-storage/README.md)
 
 ---
 
@@ -344,7 +344,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 
 Ресурс, ограничивающий количество одновременно добровольно прерываемых Pod приложения, например при drain Node. PDB не предотвращает все виды отказов и не блокирует involuntary disruptions.
 
-- Подробнее: [[../12-resources-qos/README]] · [[../08-cluster-admin/pod-disruption-budget]]
+- Подробнее: [Resources и QoS](../12-resources-qos/README.md) · [PDB](../08-cluster-admin/pod-disruption-budget.md)
 
 ---
 
@@ -367,7 +367,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 - **Horizontal scaling** — изменение количества экземпляров приложения.
 - **Vertical scaling** — изменение ресурсов, выделяемых одному экземпляру.
 
-- Подробнее: [[../15-hpa/README]]
+- Подробнее: [HPA](../15-hpa/README.md)
 
 ---
 
@@ -419,7 +419,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 - **SLO (Service Level Objective)** — целевое значение SLI за определённый период.
 - **SLA (Service Level Agreement)** — договорённость/обязательство перед пользователем или заказчиком, часто с последствиями при нарушении.
 
-- Подробнее: [[../16-observability/README]]
+- Подробнее: [Observability](../16-observability/README.md)
 
 ---
 
@@ -429,7 +429,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 
 Логическая область имён для namespaced-ресурсов. Namespace помогает разделять ресурсы и права, но не является полноценной границей безопасности сам по себе.
 
-- Подробнее: [[../06-organization/namespaces]]
+- Подробнее: [Namespace](../06-organization/namespaces.md)
 
 ### ServiceAccount
 
@@ -491,7 +491,7 @@ Identity для процессов и Pod внутри Kubernetes. Исполь�
 
 Механизм единого входа, позволяющий пользователю проходить аутентификацию у провайдера и использовать её результат в нескольких приложениях в рамках настроенного доверия.
 
-- Подробнее: [[../11-rbac/README]] · [[../17-identity-access/README]]
+- Подробнее: [RBAC](../11-rbac/README.md) · [Identity & Access](../17-identity-access/README.md)
 
 ---
 
@@ -506,7 +506,7 @@ Identity для процессов и Pod внутри Kubernetes. Исполь�
 - **Label** — пара ключ/значение, прикреплённая к объекту.
 - **Selector** — условие выбора объектов по labels. Service использует selector для выбора Pod, Deployment — для управления ReplicaSet.
 
-- Подробнее: [[../06-organization/labels-and-selectors]]
+- Подробнее: [Labels и selectors](../06-organization/labels-and-selectors.md)
 
 ### Annotation
 
@@ -568,7 +568,7 @@ CRD добавляет API-тип, но не добавляет автомати
 
 Подход к автоматизации управления приложением или инфраструктурой через Kubernetes API. Обычно Operator сочетает Custom Resources и один или несколько controllers с предметной логикой.
 
-- Термины CRD подробнее: [[../07-crd/10-glossary]]
+- Термины CRD подробнее: [CRD glossary](../07-crd/10-glossary.md)
 
 ### Admission Controller и Admission Webhook
 
