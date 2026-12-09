@@ -20,7 +20,7 @@
 ## Node maintenance и эксплуатация
 
 - [PodDisruptionBudget](pod-disruption-budget.md)
-- [Ansible troubleshooting](ansible-troubleshooting.md)
-- [Откуда берётся NGINX](where-is-nginx-from.md)
+
+Ansible рассматривается в [отдельной заметке по диагностике автоматизации](ansible-troubleshooting.md): это смежный инструмент эксплуатации инфраструктуры, а не объект или компонент Kubernetes.
 
 PDB рассматривается здесь в контексте drain и voluntary disruptions; его влияние на доступность приложений также связано с reliability.
