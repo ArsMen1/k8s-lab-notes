@@ -687,5 +687,5 @@ Admission Webhook, который проверяет объект и может 
 <a id="related-materials"></a>
 ## Связанные материалы
 
-- [Основной маршрут обучения](learning-path.md)
+- [Основной маршрут обучения](../../LEARNING_PATH.md)
 - [Теория Kubernetes](../README.md)
