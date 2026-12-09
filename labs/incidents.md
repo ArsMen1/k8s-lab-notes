@@ -63,7 +63,7 @@ kubectl -n incidents get pods,svc
 
 `kubectl get pods -n incidents` показывает `CrashLoopBackOff` у `receipts`. Пятница считает рестарты и, кажется, наслаждается.
 
-Если ещё не отделяешь «процесс умер» от «образ не скачался»: [[where-is-nginx-from]] · [[kubectl-debug]] · [[cheatsheet]]
+Если ещё не отделяешь «процесс умер» от «образ не скачался»: [container images и ImagePull](../Theory/01-workloads/container-images-and-image-pull.md) · [[kubectl-debug]] · [[cheatsheet]]
 
 ```bash
 kubectl apply -f Manifests/incidents/02.yaml
@@ -111,7 +111,7 @@ kubectl -n payments rollout status deploy/payments-api
 
 > CI накатил хотфикс. Ревизия новая. Клиенты видят, что оплата не поднимается. Я не буду делать `git revert` глазами, у Deployment есть память. Покажи, что ты ею пользуешься.
 
-[[rolling-update]] · [[where-is-nginx-from]] · [[how-kubectl-works]]
+[[rolling-update]] · [container images и ImagePull](../Theory/01-workloads/container-images-and-image-pull.md) · [[how-kubectl-works]]
 
 ```bash
 kubectl apply -f Manifests/incidents/04.yaml
