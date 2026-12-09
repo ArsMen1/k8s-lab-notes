@@ -13,6 +13,6 @@
 - [Operators](07-operators.md)
 - [Helm и CRD](08-helm-and-crd.md)
 - [Удаление CRD и безопасность данных](09-crd-deletion-and-data-safety.md)
-- [Полезные ресурсы](11-useful-resources.md)
+- [Полезные ресурсы](10-useful-resources.md)
 - [Learning path](learning-path.md)
-- [Проверка знаний](12-learning-checklist.md)
+- [Проверка знаний](11-learning-checklist.md)
