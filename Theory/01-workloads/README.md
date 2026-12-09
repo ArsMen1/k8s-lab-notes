@@ -5,6 +5,7 @@ Workloads — объекты и механизмы, с помощью котор
 ## Материалы
 
 - [Pod и контейнер](pod-vs-container.md)
+- [Container images и ImagePull](container-images-and-image-pull.md)
 - [Deployment и ReplicaSet](deployment-vs-replicaset.md)
 - [DaemonSet](daemonset-explained.md)
 - [StatefulSet](statefulset.md)
