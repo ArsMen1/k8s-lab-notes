@@ -2,6 +2,8 @@
 
 Теория сгруппирована по предметным областям, а не по тому, когда тема появилась в репозитории. Каталоги отвечают на вопрос «к какой области относится материал», а [learning path](00-foundations/learning-path.md) — «в каком порядке его изучать». Практические упражнения находятся в `Manifests/` и `labs/`; перед запуском манифестов читай README соответствующего каталога.
 
+Если нужно понять, какие вопросы ещё не закрыты и куда развивать конспект, начни с [открытых вопросов](00-foundations/roadmap-questions.md).
+
 ## Карта теории
 
 | Раздел | Что входит |
@@ -18,27 +20,12 @@
 | [09-observability](09-observability/README.md) | Metrics, logs, traces, Prometheus, Grafana, Alertmanager и incident workflow |
 | [10-autoscaling-and-reliability](10-autoscaling-and-reliability/README.md) | HPA, metrics-server, scaling behavior и связь масштабирования с доступностью |
 
-## Статус учебных треков
+## Развитие конспекта и открытые вопросы
 
-P0/P1 — статус учебных материалов и практики, а не отдельная классификация теории. Перемещение заметки не меняет её приоритет.
+Этот раздел помогает понять, что уже раскрыто в материалах и какие вопросы ещё требуют исследования или практической проверки. Это ориентир для дальнейшего развития репозитория, а не отметка личного прогресса.
 
-| Приоритет | Тема | Теория | Практика |
-|---|---|---|---|
-| P0 | Storage | [Storage track](05-storage/README.md) | [Manifests](../Manifests/storage/README.md) · [Troubleshooting](../labs/troubleshooting/README.md#node-и-storage-incidents) |
-| P0 | Stateful workloads | [StatefulSet](01-workloads/statefulset.md) | [Manifests](../Manifests/statefulset/README.md) · [Rollout incident](../labs/troubleshooting/statefulset-rollout-stuck.md) |
-| P0 | RBAC | [RBAC и ServiceAccounts](06-security-and-identity/rbac.md) | [Manifests](../Manifests/rbac/README.md) · [Forbidden lab](../labs/troubleshooting/rbac-forbidden.md) |
-| P0 | Resources/QoS | [Resources and QoS](04-scheduling-and-resources/resources-and-qos.md) | [Manifests](../Manifests/resources/README.md) · [Fundamentals](../labs/fundamentals-p0/README.md) |
-| P0 | DNS/CoreDNS | [DNS и CoreDNS](02-networking/dns-coredns.md) | [DNS failure lab](../labs/troubleshooting/dns-failure.md) |
-| P0 | NetworkPolicy | [NetworkPolicy](02-networking/network-policy.md) | [Manifests](../Manifests/networkpolicy/README.md) · [NetworkPolicy lab](../labs/troubleshooting/networkpolicy-block.md) |
-| P0 | Troubleshooting | [Production Support](../labs/production-support/README.md) | [P0 fundamentals](../labs/fundamentals-p0/README.md) · [Troubleshooting labs](../labs/troubleshooting/README.md) |
-| P1 | Ingress/TLS | [Networking](02-networking/ingress-and-loadbalancer.md) · [Certificates](06-security-and-identity/certificates-in-k8s.md) | [Manifests](../Manifests/ingress/README.md) · [P1 labs](../labs/fundamentals-p1/README.md) |
-| P1 | HPA | [HPA](10-autoscaling-and-reliability/hpa.md) | [Manifests](../Manifests/hpa/README.md) · [P1 labs](../labs/fundamentals-p1/README.md) |
-| P1 | Observability | [Observability](09-observability/README.md) | [Manifests/runbook](../Manifests/observability/README.md) · [P1 labs](../labs/fundamentals-p1/README.md) |
-| P1 | Identity & Access Management | [IAM](06-security-and-identity/README.md) | [Identity lab](../labs/identity-access/README.md) |
-| P1 | Gateway API | [Gateway API](02-networking/gateway-api.md) | [404/503 troubleshooting](../labs/troubleshooting/gateway-api-404-503.md) |
-| Дополнительно | Calico | [Calico track](02-networking/calico/README.md) | [NetworkPolicy manifests](../Manifests/networkpolicy/README.md) |
-
-P0 означает, что теория, примеры манифестов и базовые лаборатории добавлены; их ещё нужно пройти в тестовом кластере. Для P1 Ingress Controller, metrics-server и Prometheus/Grafana stack остаются внешними prerequisites и не устанавливаются этим репозиторием автоматически. IAM требует отдельной среды LDAP/AD, Dex/Keycloak и OIDC issuer. Наличие заметки или манифеста не означает runtime-проверку.
+- **[Открытые вопросы и направления развития](00-foundations/roadmap-questions.md)** — список вопросов, по которым можно находить пробелы, углублять теорию и планировать следующие улучшения.
+- **[Основной маршрут обучения](00-foundations/learning-path.md)** — последовательность изучения тем и перехода от теории к практике.
 
 ## Как пользоваться
 
