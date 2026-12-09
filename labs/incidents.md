@@ -197,4 +197,4 @@ kubectl get endpointslices -n default -l kubernetes.io/service-name=checkout -o 
 
 ## Если дошёл до сюда
 
-Ты уже не «прочитал YAML», ты расследовал. Дальше в теории — то, чего в этих семи днях ещё не было: [[ingress-and-loadbalancer]], [[scheduling-taints-affinity]] целиком, [[spring-config-server]], и вопросы без заметок в [[roadmap-questions]].
+Ты уже не «прочитал YAML», ты расследовал. Дальше в теории — то, чего в этих семи днях ещё не было: [[ingress-and-loadbalancer]], [[scheduling-taints-affinity]] целиком, [[spring-config-server]], и вопросы без заметок в [ROADMAP.md](../ROADMAP.md).
