@@ -13,7 +13,7 @@
 7. [Отдельные troubleshooting labs](labs/troubleshooting/README.md) — Node NotReady, DiskPressure, FailedMount, ImagePullBackOff.
 8. [Лаборатория Identity & Access](labs/identity-access/README.md) — 401, 403, LDAP и OIDC troubleshooting.
 9. [Основной маршрут обучения](Theory/00-foundations/learning-path.md) — последовательность изучения тем.
-10. [Открытые вопросы и дальнейшее развитие конспекта](Theory/00-foundations/roadmap-questions.md) — что ещё нужно исследовать, уточнить или дополнить.
+10. [Открытые вопросы и дальнейшее развитие конспекта](ROADMAP.md) — пробелы в содержании и направления развития репозитория.
 11. Если интересует конкретная тема — смотри [карту теории](Theory/README.md).
 
 ## Структура
