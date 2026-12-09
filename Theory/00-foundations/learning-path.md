@@ -9,7 +9,7 @@
 3. [[glossary-core-objects]] — карта основных объектов.
 4. [[pod-vs-container]] и [[deployment-vs-replicaset]] — Pod, Deployment и ReplicaSet.
 5. [[why-service]], [[where-are-endpoints-stored]], [[service-types]] — Service и EndpointSlice.
-6. [[where-is-nginx-from]] — образы и container runtime.
+6. [container images и ImagePull](../01-workloads/container-images-and-image-pull.md) — образы и container runtime.
 7. [[daemonset-explained]] — DaemonSet.
 
 Практика:
@@ -114,4 +114,4 @@ kubectl -n payments get endpointslices
 
 ## Открытые вопросы
 
-Список тем, которые ещё требуют отдельного исследования: [[roadmap-questions]].
+Список тем, которые ещё требуют отдельного исследования: [ROADMAP.md](../../ROADMAP.md).
