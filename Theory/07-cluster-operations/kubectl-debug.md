@@ -67,7 +67,7 @@ kubectl get endpointslices -n <namespace> -l kubernetes.io/service-name=payments
 
 | Симптом | Куда смотреть |
 |---------|---------------|
-| ImagePullBackOff | имя образа, тег, registry, pull secrets → [[where-is-nginx-from]] |
+| ImagePullBackOff | имя образа, тег, registry, pull secrets → [container images и ImagePull](../01-workloads/container-images-and-image-pull.md) |
 | CrashLoopBackOff | `logs --previous`, команда контейнера, конфиг |
 | Pending | resources, nodeSelector/taints, PVC |
 | Service не отвечает | Endpoints, labels, probe Ready |
