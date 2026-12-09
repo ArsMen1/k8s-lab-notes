@@ -12,13 +12,13 @@
 6. [Production Support практикум](labs/production-support/README.md) — диагностика типовых инцидентов.
 7. [Отдельные troubleshooting labs](labs/troubleshooting/README.md) — Node NotReady, DiskPressure, FailedMount, ImagePullBackOff.
 8. [Лаборатория Identity & Access](labs/identity-access/README.md) — 401, 403, LDAP и OIDC troubleshooting.
-9. [Основной маршрут обучения](Theory/00-foundations/learning-path.md) — последовательность изучения тем.
+9. [Основной маршрут обучения](LEARNING_PATH.md) — последовательность изучения тем.
 10. [Открытые вопросы и дальнейшее развитие конспекта](ROADMAP.md) — пробелы в содержании и направления развития репозитория.
 11. Если интересует конкретная тема — смотри [карту теории](Theory/README.md).
 
 ## Структура
 
-- `Theory/00-foundations/` — основы Kubernetes, API groups, Namespace, labels/selectors/annotations, глоссарий и маршрут обучения.
+- `Theory/00-foundations/` — основы Kubernetes, API groups, Namespace, labels/selectors/annotations, глоссарий.
 - `Theory/01-workloads/` — Pod, Deployment, ReplicaSet, DaemonSet, StatefulSet, Job/CronJob, probes и rollout.
 - `Theory/02-networking/` — Service, EndpointSlice, DNS/CoreDNS, Ingress, Gateway API, CNI/Calico и NetworkPolicy.
 - `Theory/03-configuration/` — ConfigMap, Secret, 12-factor и Spring Config Server.
