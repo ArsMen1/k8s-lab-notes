@@ -47,4 +47,4 @@ kubectl get volumesnapshotcontent
 3. Почему snapshot может быть crash-consistent, но не application-consistent?
 4. Почему restore test важнее зелёного статуса backup job?
 
-Теория: [snapshots/backup/restore](../../Theory/09-storage/snapshots-backup-restore.md).
+Теория: [snapshots/backup/restore](../../Theory/05-storage/snapshots-backup-restore.md).

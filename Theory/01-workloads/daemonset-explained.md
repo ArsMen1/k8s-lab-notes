@@ -42,4 +42,4 @@
 * Базовый словарь сущностей: [[glossary-core-objects]]
 * Deployment vs ReplicaSet: [[deployment-vs-replicaset]]
 * Labels / node selection: [[labels-and-selectors]]
-* Что учить дальше: [[Theory/00-overview/learning-path]]
+* Что учить дальше: [[00-foundations/learning-path]]

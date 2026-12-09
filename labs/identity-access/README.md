@@ -86,4 +86,4 @@ nc -vz ldap.corp.example.com 636
 - Как исправить проблему с минимальным радиусом воздействия?
 - Как проверить восстановление с точки зрения пользователя?
 
-Связанные заметки: [Identity & Access Management](../../Theory/17-identity-access/README.md), [RBAC](../../Theory/11-rbac/README.md).
+Связанные заметки: [Identity & Access Management](../../Theory/06-security-and-identity/README.md), [RBAC](../../Theory/06-security-and-identity/rbac.md).

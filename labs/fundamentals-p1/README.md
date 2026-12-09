@@ -24,7 +24,7 @@
 
 ## Lab 2 — HPA не масштабируется
 
-Подготовка: [HPA theory](../../Theory/15-hpa/README.md), [manifests](../../Manifests/hpa/README.md).
+Подготовка: [HPA theory](../../Theory/10-autoscaling-and-reliability/hpa.md), [manifests](../../Manifests/hpa/README.md).
 
 Симптом: HPA показывает Unknown/FailedGetResourceMetric либо replicas не меняются.
 
@@ -44,7 +44,7 @@
 
 ## Lab 3 — Observability alert triage
 
-Подготовка: [Observability theory](../../Theory/16-observability/README.md), [stack runbook](../../Manifests/observability/README.md).
+Подготовка: [Observability theory](../../Theory/09-observability/README.md), [stack runbook](../../Manifests/observability/README.md).
 
 Симптом: alert о росте latency/errors либо saturation.
 
