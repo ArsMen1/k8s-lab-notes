@@ -16,7 +16,7 @@ Kubernetes (K8s) — платформа для управления контей
 - Как устроен API и apiVersion: [[api-groups]]
 - Как kubectl общается с API Server: [[how-kubectl-works]]
 - Зачем нужны Service: [[why-service]]
-- Откуда берутся образы: [[where-is-nginx-from]]
+- Откуда берутся образы: [container images и ImagePull](../01-workloads/container-images-and-image-pull.md)
 - Порядок применения манифестов: [[order-of-manifests]]
 - Как диагностировать проблемы: [[kubectl-debug]]
 - Метки и селекторы: [[labels-and-selectors]]
