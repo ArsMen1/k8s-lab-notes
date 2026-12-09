@@ -223,7 +223,7 @@
 - **Слабый блок 3:** [[configmap-and-secret]] и [[twelve-factor-app]], затем сценарий с конфигурацией из [первой недели инцидентов](incidents.md#день-6-секрет-который-почти-тот).
 - **Слабый блок 4:** [[scheduling-taints-affinity]], [Pod Pending](troubleshooting/scheduling-pending.md), [Resources и QoS](../Theory/04-scheduling-and-resources/resources-and-qos.md).
 - **Слабый блок 5:** [[health-probes]], [[rolling-update]], [[kubectl-debug]]; затем [CrashLoopBackOff](troubleshooting/crashloopbackoff.md) и [Pod Troubleshooting Toolkit](troubleshooting/pod-troubleshooting-toolkit.md).
-- **Слабый блок 6:** [[rbac]] и [[identity-access]], затем [RBAC Forbidden lab](troubleshooting/rbac-forbidden.md).
+- **Слабый блок 6:** [[rbac]] и [Identity & Access Management](../Theory/06-security-and-identity/README.md), затем [RBAC Forbidden lab](troubleshooting/rbac-forbidden.md).
 - **Слабый блок 7:** [[kubectl-basics]], [[labels-and-selectors]], [[how-kubectl-works]]; потренируйся читать манифесты из Manifests/.
 - **Слабый блок 8:** не переходи сразу к новым темам. Повтори сценарии в отдельном учебном кластере и запиши полноценный incident report.
 
