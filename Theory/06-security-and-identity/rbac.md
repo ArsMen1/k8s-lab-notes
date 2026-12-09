@@ -29,7 +29,7 @@ Kubernetes обычно использует short-lived projected ServiceAccoun
 
 Внешний пользователь обычно аутентифицируется не через ServiceAccount. Корпоративная учётная запись может находиться в LDAP/Active Directory, а Dex или Keycloak выступать OIDC provider. Kubernetes API Server проверяет OIDC ID token, получает username/groups, после чего RBAC применяет RoleBinding/ClusterRoleBinding.
 
-Подробный поток и диагностика: [Identity & Access Management](../17-identity-access/README.md). Важно: AD-группа не получает Kubernetes permissions автоматически — её имя должно корректно попасть в token claims и совпасть с subject в binding.
+Подробный поток и диагностика: [Identity & Access Management](README.md). Важно: AD-группа не получает Kubernetes permissions автоматически — её имя должно корректно попасть в token claims и совпасть с subject в binding.
 
 ## Проверка и RCA Forbidden
 

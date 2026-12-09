@@ -43,4 +43,4 @@ Node DiskPressure может быть вызван nodefs/imagefs, логами,
 3. Почему du иногда показывает меньше занятого места, чем df?
 4. Какие данные нужны для решения об увеличении PVC?
 
-Теория: [filesystem/Linux](../../Theory/09-storage/filesystem-linux.md), [storage troubleshooting](../../Theory/09-storage/troubleshooting.md).
+Теория: [filesystem/Linux](../../Theory/05-storage/filesystem-linux.md), [storage troubleshooting](../../Theory/05-storage/troubleshooting.md).

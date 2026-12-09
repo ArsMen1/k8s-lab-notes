@@ -49,7 +49,7 @@
 
 ## Связанные заметки
 
-- Алгоритм отладки: [[kubectl-debug]]
-- Как kubectl работает под капотом: [[how-kubectl-works]]
-- Трек обучения: [[Theory/00-overview/learning-path]]
-- [[ansible-troubleshooting]] — мониторинг выполнения playbook, диагностика ошибок и проверка результата Ansible.
+- Алгоритм отладки: [[07-cluster-operations/kubectl-debug]]
+- Как kubectl работает под капотом: [[07-cluster-operations/how-kubectl-works]]
+- Трек обучения: [[00-foundations/learning-path]]
+- [[07-cluster-operations/ansible-troubleshooting]] — мониторинг выполнения playbook, диагностика ошибок и проверка результата Ansible.

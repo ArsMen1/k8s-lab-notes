@@ -48,5 +48,5 @@ Distributed trace связывает spans между сервисами и по
 - [Grafana практикум: panels, Explore, PromQL, variables и incident investigation](grafana-practicum.md)
 - [Grafana triage: найти причину деградации по графикам](../../labs/troubleshooting/grafana-triage.md)
 
-Связано: [Production Support](../../labs/production-support/README.md), [P1 labs](../../labs/fundamentals-p1/README.md), [HPA](../15-hpa/README.md).
+Связано: [Production Support](../../labs/production-support/README.md), [P1 labs](../../labs/fundamentals-p1/README.md), [HPA](../10-autoscaling-and-reliability/hpa.md).
 Проекты: [Prometheus](https://prometheus.io/docs/introduction/overview/), [Grafana](https://grafana.com/docs/grafana/latest/), [OpenTelemetry](https://opentelemetry.io/docs/).

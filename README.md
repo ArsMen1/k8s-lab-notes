@@ -8,28 +8,27 @@
 2. [Первая неделя инцидентов](labs/incidents.md) — сначала расследуй, затем открывай разборы в `labs/debrief/`.
 3. [P0 Fundamentals](labs/fundamentals-p0/README.md) — Storage, StatefulSet, RBAC, QoS, DNS и NetworkPolicy.
 4. [P1 labs](labs/fundamentals-p1/README.md) — Ingress/TLS, HPA и Observability.
-5. [Identity & Access Management](Theory/17-identity-access/README.md) — LDAP, Active Directory, OIDC, Dex, Keycloak и Kubernetes RBAC.
+5. [Identity & Access Management](Theory/06-security-and-identity/README.md) — LDAP, Active Directory, OIDC, Dex, Keycloak и Kubernetes RBAC.
 6. [Production Support практикум](labs/production-support/README.md) — диагностика типовых инцидентов.
 7. [Отдельные troubleshooting labs](labs/troubleshooting/README.md) — Node NotReady, DiskPressure, FailedMount, ImagePullBackOff.
 8. [Лаборатория Identity & Access](labs/identity-access/README.md) — 401, 403, LDAP и OIDC troubleshooting.
-9. [Основной маршрут обучения](Theory/00-overview/learning-path.md).
+9. [Основной маршрут обучения](Theory/00-foundations/learning-path.md).
 10. Если интересует конкретная тема — смотри [карту теории](Theory/README.md).
 
 ## Структура
 
-- `Theory/00-overview/` — основы, [глоссарий Kubernetes](Theory/00-overview/glossary-core-objects.md), карта обучения и открытые вопросы.
-- `Theory/01-workloads/` — Pod, Deployment, DaemonSet, Job/CronJob, probes и rollout.
-- `Theory/02-networking/` — Service, EndpointSlice, Ingress, API groups и [Calico networking](Theory/02-networking/calico/README.md).
-- `Theory/03-scheduling/` — scheduler, taints, tolerations и affinity.
-- `Theory/04-config/` — ConfigMap, Secret, 12-factor и Spring Config.
-- `Theory/05-operations/` — kubectl, диагностика, [Ansible troubleshooting](Theory/05-operations/ansible-troubleshooting.md) и порядок применения манифестов.
-- `Theory/06-organization/` — Namespace, labels, selectors и annotations.
-- `Theory/07-crd/` — CRD, Custom Resources, schema, versioning, controllers и operators.
-- `Theory/08-cluster-admin/` — kubeadm, архитектура кластеров и обновления.
-- `Theory/09-storage/` — подробный Storage-трек: Volumes, PV/PVC, StorageClass, CSI, topology, Linux filesystem, permissions, snapshots, performance и troubleshooting.
-- `Theory/10-statefulset/` … `14-networkpolicy/` — StatefulSet, RBAC, QoS, DNS/CoreDNS и NetworkPolicy.
-- `Theory/15-hpa/` и `16-observability/` — autoscaling и мониторинг.
-- `Theory/17-identity-access/` — LDAP, Active Directory, OIDC, Dex, Keycloak и интеграция с Kubernetes.
+- `Theory/00-foundations/` — основы Kubernetes, API groups, Namespace, labels/selectors/annotations, глоссарий и маршрут обучения.
+- `Theory/01-workloads/` — Pod, Deployment, ReplicaSet, DaemonSet, StatefulSet, Job/CronJob, probes и rollout.
+- `Theory/02-networking/` — Service, EndpointSlice, DNS/CoreDNS, Ingress, Gateway API, CNI/Calico и NetworkPolicy.
+- `Theory/03-configuration/` — ConfigMap, Secret, 12-factor и Spring Config Server.
+- `Theory/04-scheduling-and-resources/` — Scheduler, placement constraints, requests/limits, QoS, eviction и производительность ресурсов.
+- `Theory/05-storage/` — Volumes, PV/PVC, StorageClass, CSI, topology, Linux filesystem, snapshots, performance и troubleshooting.
+- `Theory/06-security-and-identity/` — RBAC, ServiceAccounts, LDAP/AD, OIDC, Dex/Keycloak и сертификаты.
+- `Theory/07-cluster-operations/` — kubectl, etcd, kubeadm, cluster lifecycle/upgrades, node maintenance и PDB.
+- `Theory/08-extensibility-and-packaging/` — CRD, Custom Resources, schema, API lifecycle, controllers, operators и Helm.
+- `Theory/09-observability/` — metrics, logs, traces, Prometheus, Grafana и alerting.
+- `Theory/10-autoscaling-and-reliability/` — HPA, metrics и поведение масштабирования.
+
 - `Manifests/` — учебные рабочие и намеренно сломанные Kubernetes-манифесты.
 - `labs/` — проверка знаний, сценарии инцидентов, разборы и Production Support runbooks.
 

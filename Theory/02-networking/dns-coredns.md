@@ -43,6 +43,6 @@ Pod использует nameserver из /etc/resolv.conf. При типично
 
 Не редактируй Corefile и не перезапускай DNS Pods как первый шаг: это влияет на весь кластер.
 
-Связанные материалы: [Service networking](../02-networking/network-traffic-path.md), [NetworkPolicy](../14-networkpolicy/README.md), [P0 labs](../../labs/fundamentals-p0/README.md).
+Связанные материалы: [Service networking](../02-networking/network-traffic-path.md), [NetworkPolicy](network-policy.md), [P0 labs](../../labs/fundamentals-p0/README.md).
 
 Официально: [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/), [Debugging DNS](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/).

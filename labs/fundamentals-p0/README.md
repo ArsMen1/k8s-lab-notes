@@ -14,7 +14,7 @@
 
 ## Lab 1 — PVC Pending
 
-Подготовка: [Storage theory](../../Theory/09-storage/README.md), [manifests](../../Manifests/storage/README.md).
+Подготовка: [Storage theory](../../Theory/05-storage/README.md), [manifests](../../Manifests/storage/README.md).
 
 Симптом: PVC остаётся Pending.
 
@@ -35,7 +35,7 @@ Root cause: зафиксируй конкретное событие PVC и по
 
 ## Lab 2 — StatefulSet identity и persistent claim
 
-Подготовка: [StatefulSet theory](../../Theory/10-statefulset/README.md), [manifests](../../Manifests/statefulset/README.md).
+Подготовка: [StatefulSet theory](../../Theory/01-workloads/statefulset.md), [manifests](../../Manifests/statefulset/README.md).
 
 Задание: объясни имена web-0/web-1, DNS имена, количество PVC и что переживёт удаление Pod.
 
@@ -54,7 +54,7 @@ Root cause при Pending: проверь PVC ordinal, storage provisioning, sel
 
 ## Lab 3 — RBAC Forbidden
 
-Подготовка: [RBAC theory](../../Theory/11-rbac/README.md), [manifests](../../Manifests/rbac/README.md).
+Подготовка: [RBAC theory](../../Theory/06-security-and-identity/rbac.md), [manifests](../../Manifests/rbac/README.md).
 
 Симптом: ServiceAccount не может читать ConfigMap либо получает Forbidden на Secret.
 
@@ -75,7 +75,7 @@ Root cause: проверь subject, namespace ServiceAccount, API group, resourc
 
 ## Lab 4 — Resources, QoS и OOMKilled
 
-Подготовка: [Resources theory](../../Theory/12-resources-qos/README.md), [manifest](../../Manifests/resources/README.md).
+Подготовка: [Resources theory](../../Theory/04-scheduling-and-resources/resources-and-qos.md), [manifest](../../Manifests/resources/README.md).
 
 Задание: определи QoS class и объясни CPU throttling, OOMKilled и Evicted.
 
@@ -115,7 +115,7 @@ Root cause: если cluster и external DNS не работают — Pod DNS c
 
 ## Lab 6 — NetworkPolicy: DNS и приложение
 
-Подготовка: [NetworkPolicy theory](../../Theory/14-networkpolicy/README.md). Убедись в поддержке CNI и проверь labels CoreDNS. Используй только lab-p0.
+Подготовка: [NetworkPolicy theory](../../Theory/02-networking/network-policy.md). Убедись в поддержке CNI и проверь labels CoreDNS. Используй только lab-p0.
 
 Симптом: после default-deny frontend не достигает backend и/или DNS.
 

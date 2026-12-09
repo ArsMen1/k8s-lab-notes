@@ -92,8 +92,8 @@ kubectl get events -n <ns> --sort-by=.metadata.creationTimestamp
 - [Attach/detach lab](../../labs/troubleshooting/storage-attach-detach.md).
 - [Capacity/inodes lab](../../labs/troubleshooting/storage-capacity-and-inodes.md).
 - [Snapshot/restore lab](../../labs/troubleshooting/storage-snapshot-restore.md).
-- [StatefulSet](../10-statefulset/README.md) — ordinal, volumeClaimTemplates и PVC retention.
-- [Resources/QoS: Disk I/O](../12-resources-qos/disk-io-performance.md) — Node I/O и performance.
+- [StatefulSet](../01-workloads/statefulset.md) — ordinal, volumeClaimTemplates и PVC retention.
+- [Resources/QoS: Disk I/O](../04-scheduling-and-resources/disk-io-performance.md) — Node I/O и performance.
 
 ## Production safety checklist
 

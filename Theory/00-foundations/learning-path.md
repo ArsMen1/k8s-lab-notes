@@ -52,11 +52,11 @@ kubectl -n payments get endpointslices
 5. [[spring-config-server]] — внешний Config Server и его отличие от Kubernetes ConfigMap.
 6. [[scheduling-taints-affinity]] — scheduler, taints, tolerations и affinity.
 
-После networking/configuration переходи к связанному P0-треку: [Storage](../09-storage/README.md), [StatefulSet](../10-statefulset/README.md), [RBAC](../11-rbac/README.md), [Resources/QoS](../12-resources-qos/README.md), [DNS/CoreDNS](../13-dns-coredns/README.md), [NetworkPolicy](../14-networkpolicy/README.md). Практика: [P0 labs](../../labs/fundamentals-p0/README.md). Затем изучи [HPA](../15-hpa/README.md), [Observability](../16-observability/README.md) и [P1 labs](../../labs/fundamentals-p1/README.md).
+После networking/configuration переходи к связанному P0-треку: [Storage](../05-storage/README.md), [StatefulSet](../01-workloads/statefulset.md), [RBAC](../06-security-and-identity/rbac.md), [Resources/QoS](../04-scheduling-and-resources/resources-and-qos.md), [DNS/CoreDNS](../02-networking/dns-coredns.md), [NetworkPolicy](../02-networking/network-policy.md). Практика: [P0 labs](../../labs/fundamentals-p0/README.md). Затем изучи [HPA](../10-autoscaling-and-reliability/hpa.md), [Observability](../09-observability/README.md) и [P1 labs](../../labs/fundamentals-p1/README.md).
 
 ## Этап 3 — CRD и Operators
 
-Отдельный углублённый трек: [CRD learning path](../07-crd/learning-path.md).
+Отдельный углублённый трек: [CRD learning path](../08-extensibility-and-packaging/learning-path.md).
 
 Порядок:
 1. CRD и Custom Resource.
@@ -83,10 +83,10 @@ kubectl -n payments get endpointslices
 
 Изучай после RBAC: сначала научись понимать Kubernetes authorization, затем добавляй внешнюю identity и SSO.
 
-1. [LDAP и Active Directory](../17-identity-access/ldap-active-directory.md) — каталоги, DN, bind, search, группы, LDAPS и Kerberos.
-2. [OIDC и Kubernetes](../17-identity-access/oidc-kubernetes.md) — ID token, issuer, audience, claims, kubeconfig exec plugin и RBAC group mapping.
-3. [Dex и Keycloak](../17-identity-access/dex-keycloak.md) — identity broker/provider, LDAP federation, clients, realms и protocol mappers.
-4. [Общая схема](../17-identity-access/README.md) — полный flow от kubectl до RBAC.
+1. [LDAP и Active Directory](../06-security-and-identity/ldap-active-directory.md) — каталоги, DN, bind, search, группы, LDAPS и Kerberos.
+2. [OIDC и Kubernetes](../06-security-and-identity/oidc-kubernetes.md) — ID token, issuer, audience, claims, kubeconfig exec plugin и RBAC group mapping.
+3. [Dex и Keycloak](../06-security-and-identity/dex-keycloak.md) — identity broker/provider, LDAP federation, clients, realms и protocol mappers.
+4. [Общая схема](../06-security-and-identity/README.md) — полный flow от kubectl до RBAC.
 5. [Диагностическая лаборатория](../../labs/identity-access/README.md) — отличай 401 от 403 и локализуй сбой по слоям.
 
 Критерий: можешь проследить путь пользователя от корпоративной AD-группы до Kubernetes RoleBinding и объяснить, почему успешный SSO login сам по себе не даёт доступ к API.
@@ -95,11 +95,11 @@ kubectl -n payments get endpointslices
 
 После основного маршрута добавляй отдельными практическими блоками:
 
-- Storage и stateful workloads: [PV/PVC/CSI](../09-storage/README.md), [StatefulSet](../10-statefulset/README.md), attach/mount failures, filesystem full.
-- Security: [RBAC](../11-rbac/README.md), [Identity & Access Management](../17-identity-access/README.md), ServiceAccount, [NetworkPolicy](../14-networkpolicy/README.md), Pod Security.
-- Observability: [metrics, logs, traces, Prometheus/Grafana и alerting](../16-observability/README.md).
-- Scheduling: [requests/limits, QoS, eviction](../12-resources-qos/README.md), node pressure, affinity.
-- Networking: [CoreDNS](../13-dns-coredns/README.md), CNI, kube-proxy/eBPF, [Ingress/TLS](../02-networking/ingress-and-loadbalancer.md).
+- Storage и stateful workloads: [PV/PVC/CSI](../05-storage/README.md), [StatefulSet](../01-workloads/statefulset.md), attach/mount failures, filesystem full.
+- Security: [RBAC](../06-security-and-identity/rbac.md), [Identity & Access Management](../06-security-and-identity/README.md), ServiceAccount, [NetworkPolicy](../02-networking/network-policy.md), Pod Security.
+- Observability: [metrics, logs, traces, Prometheus/Grafana и alerting](../09-observability/README.md).
+- Scheduling: [requests/limits, QoS, eviction](../04-scheduling-and-resources/resources-and-qos.md), node pressure, affinity.
+- Networking: [CoreDNS](../02-networking/dns-coredns.md), CNI, kube-proxy/eBPF, [Ingress/TLS](../02-networking/ingress-and-loadbalancer.md).
 - Delivery: Helm, Kustomize, GitOps/Argo CD, rollout failures.
 - Reliability: PDB, HPA, autoscaling nodes, backup/restore, disaster recovery.
 

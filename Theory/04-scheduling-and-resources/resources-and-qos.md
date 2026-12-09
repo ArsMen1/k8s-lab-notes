@@ -59,7 +59,7 @@ OOMKilled обычно означает превышение memory cgroup limit
 
 kubectl top требует работающий metrics pipeline и показывает текущие метрики, не исторический peak. Для подтверждения причины нужны container status, events и при необходимости node/runtime/kernel logs.
 
-Связанные материалы: [Scheduling](../03-scheduling/scheduling-taints-affinity.md), [Resource manifests](../../Manifests/resources/README.md), [P0 labs](../../labs/fundamentals-p0/README.md).
+Связанные материалы: [Scheduling](scheduling-taints-affinity.md), [Resource manifests](../../Manifests/resources/README.md), [P0 labs](../../labs/fundamentals-p0/README.md).
 
 Официально: [Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/), [Node-pressure eviction](https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/).
 

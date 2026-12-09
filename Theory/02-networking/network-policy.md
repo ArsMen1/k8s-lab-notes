@@ -40,6 +40,6 @@ DNS обычно требует разрешить UDP и TCP 53 к CoreDNS Pod 
 
 Kubernetes API не предоставляет универсальную команду для просмотра эффективной policy после enforcement; используй инструменты конкретного CNI.
 
-Связанные материалы: [DNS/CoreDNS](../13-dns-coredns/README.md), [NetworkPolicy manifests](../../Manifests/networkpolicy/README.md), [P0 labs](../../labs/fundamentals-p0/README.md).
+Связанные материалы: [DNS/CoreDNS](dns-coredns.md), [NetworkPolicy manifests](../../Manifests/networkpolicy/README.md), [P0 labs](../../labs/fundamentals-p0/README.md).
 
 Официально: [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/).

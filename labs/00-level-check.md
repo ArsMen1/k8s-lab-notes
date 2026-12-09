@@ -219,7 +219,7 @@
 
 Выбирай маршрут по конкретным пробелам, а не только по общей сумме.
 
-- **Слабые блоки 1–2:** начни с [основного маршрута обучения](../Theory/00-overview/learning-path.md), затем повтори Pod/Deployment и Service/EndpointSlice.
+- **Слабые блоки 1–2:** начни с [основного маршрута обучения](../Theory/00-foundations/learning-path.md), затем повтори Pod/Deployment и Service/EndpointSlice.
 - **Слабый блок 3:** [[configmap-and-secret]] и [[twelve-factor-app]], затем сценарий с конфигурацией из [первой недели инцидентов](incidents.md#день-6-секрет-который-почти-тот).
 - **Слабый блок 4:** [[scheduling-taints-affinity]], [Pod Pending](troubleshooting/scheduling-pending.md), [[resources-qos]].
 - **Слабый блок 5:** [[health-probes]], [[rolling-update]], [[kubectl-debug]]; затем [CrashLoopBackOff](troubleshooting/crashloopbackoff.md) и [Pod Troubleshooting Toolkit](troubleshooting/pod-troubleshooting-toolkit.md).

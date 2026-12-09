@@ -112,7 +112,7 @@ kubectl config view --minify
 ## Практика и связанные темы
 
 - [Лаборатория диагностики Authentication и RBAC](../../labs/identity-access/README.md)
-- [RBAC и ServiceAccounts](../11-rbac/README.md)
+- [RBAC и ServiceAccounts](rbac.md)
 - [Kubernetes authentication](https://kubernetes.io/docs/reference/access-authn-authz/authentication/)
 - [OIDC authentication](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#openid-connect-tokens)
 - [LDAP](https://www.rfc-editor.org/rfc/rfc4511)

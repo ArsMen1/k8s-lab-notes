@@ -119,7 +119,7 @@ Readiness не перезапускает контейнер, а liveness не �
 
 DNS-сервер, который часто используется в Kubernetes для разрешения имён Service и других DNS-запросов внутри кластера. Ошибка DNS может быть вызвана как самим CoreDNS, так и сетевой связностью, upstream DNS или некорректным именем.
 
-- Подробнее: [CoreDNS](../13-dns-coredns/README.md)
+- Подробнее: [CoreDNS](../02-networking/dns-coredns.md)
 
 ### Dataplane (плоскость передачи данных)
 
@@ -217,7 +217,7 @@ Kubernetes API-ресурс, описывающий правила входящ�
 
 Стандартный Kubernetes API для ограничения входящего и исходящего трафика Pod. Наличие объекта NetworkPolicy само по себе не гарантирует enforcement: сетевой plugin должен поддерживать эту функцию.
 
-- Подробнее: [NetworkPolicy](../14-networkpolicy/README.md)
+- Подробнее: [NetworkPolicy](../02-networking/network-policy.md)
 
 ### Overlay network (оверлейная сеть)
 
@@ -292,7 +292,7 @@ Namespaced-запрос пользователя на хранилище: объ
 - **RPO (Recovery Point Objective)** — максимально допустимая потеря данных, выраженная временем.
 - **RTO (Recovery Time Objective)** — целевое время восстановления сервиса после сбоя.
 
-- Подробнее: [Storage](../09-storage/README.md)
+- Подробнее: [Storage](../05-storage/README.md)
 
 ---
 
@@ -346,7 +346,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 
 Ресурс, ограничивающий количество одновременно добровольно прерываемых Pod приложения, например при drain Node. PDB не предотвращает все виды отказов и не блокирует involuntary disruptions.
 
-- Подробнее: [Resources и QoS](../12-resources-qos/README.md) · [PDB](../08-cluster-admin/pod-disruption-budget.md)
+- Подробнее: [Resources и QoS](../04-scheduling-and-resources/resources-and-qos.md) · [PDB](../07-cluster-operations/pod-disruption-budget.md)
 
 ---
 
@@ -375,7 +375,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 - **Horizontal scaling** — изменение количества экземпляров приложения.
 - **Vertical scaling** — изменение ресурсов, выделяемых одному экземпляру.
 
-- Подробнее: [HPA](../15-hpa/README.md)
+- Подробнее: [HPA](../10-autoscaling-and-reliability/hpa.md)
 
 ---
 
@@ -432,7 +432,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 - **SLO (Service Level Objective)** — целевое значение SLI за определённый период.
 - **SLA (Service Level Agreement)** — договорённость/обязательство перед пользователем или заказчиком, часто с последствиями при нарушении.
 
-- Подробнее: [Observability](../16-observability/README.md)
+- Подробнее: [Observability](../09-observability/README.md)
 
 ---
 
@@ -484,7 +484,7 @@ Cluster-scoped объект, отражающий запрос/состояни�
 
 Логическая область имён для namespaced-ресурсов. Namespace помогает разделять ресурсы и права, но не является полноценной границей безопасности сам по себе.
 
-- Подробнее: [Namespace](../06-organization/namespaces.md)
+- Подробнее: [Namespace](namespaces.md)
 
 ### OIDC (OpenID Connect)
 
@@ -512,7 +512,7 @@ Identity для процессов и Pod внутри Kubernetes. Исполь�
 
 Механизм единого входа, позволяющий пользователю проходить аутентификацию у провайдера и использовать её результат в нескольких приложениях в рамках настроенного доверия.
 
-- Подробнее: [RBAC](../11-rbac/README.md) · [Identity & Access](../17-identity-access/README.md)
+- Подробнее: [RBAC](../06-security-and-identity/rbac.md) · [Identity & Access](../06-security-and-identity/README.md)
 
 ---
 
@@ -551,7 +551,7 @@ API Group объединяет связанные ресурсы, а API Version
 
 Внешний HTTPS-сервис, который API Server вызывает для преобразования Custom Resource между версиями API, когда для CRD настроена стратегия конвертации `Webhook`. Он должен сохранять смысл данных при преобразовании между представлениями одного объекта.
 
-- Подробнее: [Жизненный цикл версий CRD](../07-crd/05-api-lifecycle.md)
+- Подробнее: [Жизненный цикл версий CRD](../08-extensibility-and-packaging/05-api-lifecycle.md)
 
 ### CRD и Custom Resource (CR)
 
@@ -560,13 +560,13 @@ API Group объединяет связанные ресурсы, а API Version
 
 CRD определяет тип и правила API, но не добавляет автоматически бизнес-логику обработки объекта: для этого обычно нужен controller/operator. Удаление одного CR удаляет только этот объект; удаление CRD удаляет сам тип API и может привести к удалению всех CR этого типа.
 
-- Подробнее: [Что такое CRD](../07-crd/01-what-is-crd.md) · [Custom Resource](../07-crd/02-custom-resource.md) · [Безопасное удаление CRD](../07-crd/09-crd-deletion-and-data-safety.md)
+- Подробнее: [Что такое CRD](../08-extensibility-and-packaging/01-what-is-crd.md) · [Custom Resource](../08-extensibility-and-packaging/02-custom-resource.md) · [Безопасное удаление CRD](../08-extensibility-and-packaging/09-crd-deletion-and-data-safety.md)
 
 ### Defaulting
 
 Механизм установки значений по умолчанию для полей объекта, если пользователь их не указал. Для CRD defaults задаются в OpenAPI v3 Schema и применяются API Server в соответствии с правилами defaulting.
 
-- Подробнее: [Validation и Defaulting](../07-crd/04-validation-and-defaulting.md)
+- Подробнее: [Validation и Defaulting](../08-extensibility-and-packaging/04-validation-and-defaulting.md)
 
 ### etcd
 
@@ -607,7 +607,7 @@ CLI-клиент Kubernetes API. Отправляет запросы к API Serv
 - **Label** — пара ключ/значение, прикреплённая к объекту.
 - **Selector** — условие выбора объектов по labels. Service использует selector для выбора Pod, Deployment — для управления ReplicaSet.
 
-- Подробнее: [Labels и selectors](../06-organization/labels-and-selectors.md)
+- Подробнее: [Labels и selectors](labels-and-selectors.md)
 
 ### Manifest (манифест)
 
@@ -625,7 +625,7 @@ Admission Webhook, который может изменить объект во 
 
 Схема, описывающая структуру Custom Resource, типы полей, допустимые значения, обязательные поля и ограничения. Для CRD используется поддерживаемое Kubernetes подмножество OpenAPI v3 Schema.
 
-- Подробнее: [Schema CRD](../07-crd/03-crd-schema.md)
+- Подробнее: [Schema CRD](../08-extensibility-and-packaging/03-crd-schema.md)
 
 ### Operator
 
@@ -659,7 +659,7 @@ OwnerReference описывает отношение владения между
 
 Served и storage version могут различаться. Изменение storage version само по себе не означает, что все ранее сохранённые объекты уже переписаны в новую версию.
 
-- Подробнее: [Жизненный цикл версий CRD](../07-crd/05-api-lifecycle.md)
+- Подробнее: [Жизненный цикл версий CRD](../08-extensibility-and-packaging/05-api-lifecycle.md)
 
 ### Spec и Status
 
