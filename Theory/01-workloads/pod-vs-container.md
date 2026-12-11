@@ -133,8 +133,8 @@ spec:
 
 Подробности по отдельным механизмам вынесены в профильные заметки:
 - [Health probes](./health-probes.md) — назначение, настройка и диагностика проверок.
-- [Volumes](../09-storage/volumes.md) — типы томов и их жизненный цикл.
-- [CPU throttling и ресурсы](../12-resources-qos/cpu-throttling.md) — requests, limits и влияние CPU limit.
+- [Volumes](../05-storage/volumes.md) — типы томов и их жизненный цикл.
+- [CPU throttling и ресурсы](../04-scheduling-and-resources/cpu-throttling.md) — requests, limits и влияние CPU limit.
 
 ## 6. Пример: как поля Pod и контейнера связаны между собой
 
