@@ -307,7 +307,7 @@ kubectl describe pod показывает снимок состояния. От�
 
 - Лабораторная: [Probe failures — диагностика и исправление](../../labs/troubleshooting/probe-failures.md)
 - [Service и EndpointSlice](../02-networking/why-service.md)
-- [kubectl debug и диагностика](../05-operations/kubectl-debug.md)
+- [kubectl debug и диагностика](../07-cluster-operations/kubectl-debug.md)
 
 Практический манифест: Manifests/payments-api/deployment.yaml. В нём используются простые HTTP-проверки Nginx на /; это демонстрация механизма probe, а не образец health-check контрактов полноценного платежного приложения.
 
