@@ -31,6 +31,25 @@ Kubernetes обычно использует short-lived projected ServiceAccoun
 
 Подробный поток и диагностика: [Identity & Access Management](README.md). Важно: AD-группа не получает Kubernetes permissions автоматически — её имя должно корректно попасть в token claims и совпасть с subject в binding.
 
+## ServiceAccount JWT и RBAC через kubectl
+
+Практическая пошаговая лаборатория: [создать ServiceAccount, получить JWT и выдать права через kubectl](../../labs/identity-access/serviceaccount-token-kubectl.md).
+
+Ключевые команды:
+
+```bash
+kubectl create serviceaccount pod-reader -n sa-rbac-lab
+kubectl create clusterrole pod-reader --verb=get,list,watch --resource=pods,pods/log
+kubectl create clusterrolebinding pod-reader-binding \
+  --clusterrole=pod-reader \
+  --serviceaccount=sa-rbac-lab:pod-reader
+kubectl create token pod-reader -n sa-rbac-lab --duration=10m
+```
+
+Это пример для изолированного учебного кластера, не для production. ClusterRoleBinding выдаёт разрешения во всём кластере. Если доступ нужен только в одном namespace, используй RoleBinding, который ссылается на ClusterRole: scope выдачи останется namespace-scoped.
+
+Для современных кластеров используй `kubectl create token` (TokenRequest API), а не ручное создание долгоживущего Secret типа `kubernetes.io/service-account-token`. Запрошенный `--duration` может быть ограничен настройками API Server.
+
 ## Проверка и RCA Forbidden
 
     kubectl auth whoami
@@ -46,4 +65,6 @@ Kubernetes обычно использует short-lived projected ServiceAccoun
 
 При 403 зафиксируй identity, verb, resource, API group и namespace. Проверь ServiceAccount workload, subject в binding и scope. 403 может вернуть также admission webhook или внешний proxy, а не RBAC authorizer.
 
-Практика: [RBAC Forbidden — приложение не может читать Kubernetes API](../../labs/troubleshooting/rbac-forbidden.md).\n\nСвязанные материалы: [RBAC manifests](../../Manifests/rbac/README.md), [P0 labs](../../labs/fundamentals-p0/README.md). Официально: [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/).
+Практика: [RBAC Forbidden — приложение не может читать Kubernetes API](../../labs/troubleshooting/rbac-forbidden.md).
+
+Связанные материалы: [RBAC manifests](../../Manifests/rbac/README.md), [P0 labs](../../labs/fundamentals-p0/README.md). Официально: [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/).
