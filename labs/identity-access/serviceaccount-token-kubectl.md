@@ -137,7 +137,9 @@ kubectl auth can-i get pods -A \
 
 ## 9. Уборка учебных объектов
 
-Только после завершения упражнения и только в том же одноразовом учебном кластере:
+Только после завершения упражнения и только в том же одноразовом учебном кластере.
+
+Если использовал основной вариант с ClusterRoleBinding:
 
 ```bash
 kubectl delete clusterrolebinding pod-reader-binding
@@ -145,10 +147,12 @@ kubectl delete clusterrole pod-reader
 kubectl delete namespace sa-rbac-lab
 ```
 
-Если выбрал RoleBinding вместо ClusterRoleBinding, удали его отдельно:
+Если вместо него выбрал RoleBinding, удали RoleBinding **до** удаления namespace, затем удали ClusterRole и namespace:
 
 ```bash
 kubectl delete rolebinding pod-reader-binding -n sa-rbac-lab
+kubectl delete clusterrole pod-reader
+kubectl delete namespace sa-rbac-lab
 ```
 
 ## Что важно запомнить
