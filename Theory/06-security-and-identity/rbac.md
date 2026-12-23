@@ -39,7 +39,7 @@ Kubernetes обычно использует short-lived projected ServiceAccoun
 
 ```bash
 kubectl create serviceaccount pod-reader -n sa-rbac-lab
-kubectl create clusterrole pod-reader --verb=get,list,watch --resource=pods,pods/log
+kubectl apply -f - <<'YAML'\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: pod-reader\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\"]\n    verbs: [\"get\", \"list\", \"watch\"]\n  - apiGroups: [\"\"]\n    resources: [\"pods/log\"]\n    verbs: [\"get\"]\nYAML
 kubectl create clusterrolebinding pod-reader-binding \
   --clusterrole=pod-reader \
   --serviceaccount=sa-rbac-lab:pod-reader
