@@ -39,11 +39,19 @@ Kubernetes обычно использует short-lived projected ServiceAccoun
 
 ```bash
 kubectl create serviceaccount pod-reader -n sa-rbac-lab
-kubectl apply -f - <<'YAML'\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: pod-reader\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\"]\n    verbs: [\"get\", \"list\", \"watch\"]\n  - apiGroups: [\"\"]\n    resources: [\"pods/log\"]\n    verbs: [\"get\"]\nYAML
-kubectl create clusterrolebinding pod-reader-binding \
-  --clusterrole=pod-reader \
-  --serviceaccount=sa-rbac-lab:pod-reader
-kubectl create token pod-reader -n sa-rbac-lab --duration=10m
+kubectl apply -f - <<'YAML'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pod-reader
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+YAML
 ```
 
 Это пример для изолированного учебного кластера, не для production. ClusterRoleBinding выдаёт разрешения во всём кластере. Если доступ нужен только в одном namespace, используй RoleBinding, который ссылается на ClusterRole: scope выдачи останется namespace-scoped.
