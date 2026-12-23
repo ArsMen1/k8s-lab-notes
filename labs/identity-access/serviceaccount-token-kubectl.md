@@ -75,7 +75,14 @@ kubectl create rolebinding pod-reader-binding \
   -n sa-rbac-lab
 ```
 
-Повтори `kubectl auth can-i get pods -A --as=...`: теперь ожидается `no`, потому что RoleBinding не даёт доступ в другие namespace. Проверка в `sa-rbac-lab` должна вернуть `yes`. Перед дальнейшими шагами можешь оставить RoleBinding или восстановить ClusterRoleBinding; запомни, какой вариант используешь для cleanup.
+Повтори `kubectl auth can-i get pods -A --as=...`: теперь ожидается `no`, потому что RoleBinding не даёт доступ в другие namespace. Проверка в `sa-rbac-lab` должна вернуть `yes`. Чтобы следующие шаги лабораторной шли по основному сценарию с кластерным доступом, восстанови ClusterRoleBinding:
+
+```bash
+kubectl delete rolebinding pod-reader-binding -n sa-rbac-lab
+kubectl create clusterrolebinding pod-reader-binding \
+  --clusterrole=pod-reader \
+  --serviceaccount=sa-rbac-lab:pod-reader
+```
 
 ## 5. Проверь разрешения RBAC
 
@@ -184,7 +191,7 @@ unset TOKEN
 Проверить назначенный ServiceAccount и настройки Pod можно так:
 
 ```bash
-kubectl get pod <pod> -n <namespace> -o jsonpath='{.spec.serviceAccountName}{"\\n"}'
+kubectl get pod <pod> -n <namespace> -o jsonpath='{.spec.serviceAccountName}{"\n"}'
 kubectl get pod <pod> -n <namespace> -o yaml
 ```
 
