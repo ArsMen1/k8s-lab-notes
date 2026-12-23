@@ -25,19 +25,31 @@ ServiceAccount — identity, а не пользовательская учётн
 
 ## 3. Создай минимальный ClusterRole
 
-Разрешим только просмотр Pod и чтение их логов. Не включаем Secrets, exec, изменения workload или другие ресурсы.
+Разрешим просмотр Pod и отдельно — только `get` для subresource `pods/log`. Это важная деталь least privilege: чтение списка Pod и чтение их логов — разные действия.
 
 ```bash
-kubectl create clusterrole pod-reader   --verb=get,list,watch   --resource=pods,pods/log
+kubectl apply -f - <<'YAML'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pod-reader
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+YAML
 ```
 
-Проверь правило:
+Проверь правила:
 
 ```bash
 kubectl describe clusterrole pod-reader
 ```
 
-ClusterRole сам по себе никому не выдаёт права. Он только описывает набор разрешений.
+ClusterRole сам по себе никому не выдаёт права. Он только описывает набор разрешений. Здесь `kubectl apply -f -` читает YAML из stdin; никаких файлов в репозитории или на диске создавать не нужно.
 
 ## 4. Свяжи ClusterRole с ServiceAccount
 
@@ -53,7 +65,17 @@ kubectl create clusterrolebinding pod-reader-binding   --clusterrole=pod-reader 
 kubectl create rolebinding pod-reader-binding   --clusterrole=pod-reader   --serviceaccount=sa-rbac-lab:pod-reader   -n sa-rbac-lab
 ```
 
-Не создавай одновременно оба binding в этом упражнении: выбери один вариант. Для проверки разницы сначала используй ClusterRoleBinding, а затем в отдельном чистом упражнении сравни с RoleBinding.
+Не создавай одновременно оба binding с одинаковым именем. Для сравнения сначала проверь ClusterRoleBinding, затем удали его и создай RoleBinding:
+
+```bash
+kubectl delete clusterrolebinding pod-reader-binding
+kubectl create rolebinding pod-reader-binding \
+  --clusterrole=pod-reader \
+  --serviceaccount=sa-rbac-lab:pod-reader \
+  -n sa-rbac-lab
+```
+
+Повтори `kubectl auth can-i get pods -A --as=...`: теперь ожидается `no`, потому что RoleBinding не даёт доступ в другие namespace. Проверка в `sa-rbac-lab` должна вернуть `yes`. Перед дальнейшими шагами можешь оставить RoleBinding или восстановить ClusterRoleBinding; запомни, какой вариант используешь для cleanup.
 
 ## 5. Проверь разрешения RBAC
 
@@ -73,7 +95,7 @@ kubectl auth can-i get secrets -n default \
   --as=system:serviceaccount:sa-rbac-lab:pod-reader
 ```
 
-Ожидается: `yes` для чтения Pod и Pod logs; `no` для создания Deployment и чтения Secrets. Если impersonation запрещён, это ограничение текущей identity, а не доказательство ошибки созданного binding.
+При ClusterRoleBinding ожидается: `yes` для чтения Pod во всех namespace и Pod logs; `no` для создания Deployment и чтения Secrets. При RoleBinding проверяй Pod в `sa-rbac-lab`: запрос с `-A` должен показать, что доступ не кластерный. Если impersonation запрещён, это ограничение текущей identity, а не доказательство ошибки созданного binding.
 
 ## 6. Получи краткоживущий JWT ServiceAccount
 
@@ -94,6 +116,42 @@ echo
 
 Вставь токен в скрытый prompt. Не включай shell tracing (`set -x`).
 
+### Посмотри структуру JWT (это не проверка подлинности)
+
+JWT обычно состоит из трёх Base64URL-сегментов: header, payload и signature. Для учебного разбора можно декодировать первые два сегмента локально стандартной библиотекой Python — без отправки токена в интернет:
+
+```bash
+export TOKEN
+python3 - <<'PY'
+import os, json, base64
+parts = os.environ["TOKEN"].split(".")
+if len(parts) != 3:
+    raise SystemExit("Token is not a three-part JWT")
+def decode(segment):
+    segment += "=" * (-len(segment) % 4)
+    return json.loads(base64.urlsafe_b64decode(segment))
+print("HEADER:")
+print(json.dumps(decode(parts[0]), indent=2))
+print("PAYLOAD:")
+print(json.dumps(decode(parts[1]), indent=2))
+PY
+```
+
+Что искать в payload:
+
+| Claim | Значение |
+|---|---|
+| `iss` | Issuer — кто выпустил токен; значение зависит от конфигурации кластера |
+| `sub` | Subject — identity ServiceAccount, обычно `system:serviceaccount:<namespace>:<name>` |
+| `aud` | Audience — для какого получателя предназначен токен; у API-токена должна совпадать с ожидаемой API Server audience |
+| `exp` | Время истечения срока действия, Unix time |
+| `iat` | Время выпуска токена, Unix time |
+| `nbf` | Токен не должен приниматься до этого времени, если claim присутствует |
+| `jti` | Идентификатор токена, если присутствует |
+| `kubernetes.io` | Kubernetes-specific claims; могут содержать namespace, ServiceAccount UID и сведения о bound Pod/объекте |
+
+**Важно:** декодирование лишь показывает содержимое. Оно не проверяет подпись, срок действия, audience или существование привязанного объекта. Подпись проверяет API Server при аутентификации. JWT payload не зашифрован и может содержать идентификаторы — относись к нему как к чувствительным данным.
+
 ## 7. Проверь запрос к API именно с этим токеном
 
 Команда ниже использует текущий kubeconfig для адреса API Server и TLS-настроек, но передаёт ServiceAccount JWT вместо credentials текущего пользователя:
@@ -113,7 +171,28 @@ unset TOKEN
 
 Не добавляй токен в kubeconfig через `kubectl config set-credentials` для этого упражнения: так секрет останется в файле kubeconfig, пока его отдельно не удалить. Не передавай токен в URL или query string.
 
-## 8. Диагностика типовых проблем
+## 8. Как ServiceAccount token попадает внутрь Pod
+
+В современных Kubernetes (v1.22+) Pod обычно получает краткоживущий, автоматически ротируемый projected token. Контроллер/адмиссионный механизм добавляет projected volume, kubelet получает токен через TokenRequest API и обновляет его до истечения срока действия. Приложение должно перечитывать файл токена, а не один раз навсегда сохранять его в памяти.
+
+Путь по умолчанию внутри контейнера:
+
+```text
+/var/run/secrets/kubernetes.io/serviceaccount/token
+```
+
+Проверить назначенный ServiceAccount и настройки Pod можно так:
+
+```bash
+kubectl get pod <pod> -n <namespace> -o jsonpath='{.spec.serviceAccountName}{"\\n"}'
+kubectl get pod <pod> -n <namespace> -o yaml
+```
+
+В YAML ищи `spec.serviceAccountName`, `automountServiceAccountToken` и projected volume с `serviceAccountToken`. Если приложению не нужен Kubernetes API, автоматическое монтирование можно отключить на Pod или ServiceAccount через `automountServiceAccountToken: false`.
+
+Старые долговременные Secret-токены типа `kubernetes.io/service-account-token` не следует создавать по привычке: они не имеют обычного короткого TTL и автоматической ротации. Используй TokenRequest/projected tokens.
+
+## 9. Диагностика типовых проблем
 
 | Симптом | Что проверить |
 |---|---|
@@ -135,7 +214,7 @@ kubectl auth can-i get pods -A \
 
 Не отправляй JWT в онлайн-декодеры. JWT payload обычно лишь Base64URL-кодирован и не зашифрован.
 
-## 9. Уборка учебных объектов
+## 10. Уборка учебных объектов
 
 Только после завершения упражнения и только в том же одноразовом учебном кластере.
 
@@ -159,8 +238,11 @@ kubectl delete namespace sa-rbac-lab
 
 - ServiceAccount — identity; права задаются отдельно через RoleBinding или ClusterRoleBinding.
 - `kubectl create token` выдаёт краткоживущий ServiceAccount JWT через TokenRequest API.
+- JWT можно декодировать, но это не проверяет подпись; API Server проверяет signature, expiry, object binding и audience.
 - ClusterRole описывает permissions; ClusterRoleBinding связывает их с субъектом на уровне кластера.
 - RoleBinding ссылается на Role или ClusterRole, но ограничивает выдачу прав своим namespace.
+- Для `pods/log` обычно достаточно `get`; не выдавай лишние verbs на subresources.
+- В Pod обычно используется автоматически ротируемый projected token; приложение должно перечитывать его после ротации.
 - 401 обычно указывает на проблему authentication; 403 — на authorization, хотя точный источник отказа нужно подтвердить.
 - Для production выбирай минимальные permissions и короткоживущие токены; не используй `cluster-admin` как workaround.
 
