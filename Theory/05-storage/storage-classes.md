@@ -34,7 +34,7 @@ volumeBindingMode: WaitForFirstConsumer
 
 ## Default StorageClass
 
-Если PVC не указывает `storageClassName`, Kubernetes может назначить default StorageClass. Если default-классов несколько, поведение зависит от механизма выбора и событий; не полагайся на неявный выбор в критичных манифестах. Если требуется PVC без класса, укажи `storageClassName: ""`.
+Если PVC не указывает `storageClassName`, Kubernetes может назначить default StorageClass. Если default-классов несколько, Kubernetes использует самый недавно созданный StorageClass, помеченный как default. Это может привести к неожиданному классу для PVC без явного `storageClassName`, поэтому в критичных манифестах лучше задавать класс явно. Если требуется PVC без класса, укажи `storageClassName: ""`.
 
 ```bash
 kubectl get storageclass
