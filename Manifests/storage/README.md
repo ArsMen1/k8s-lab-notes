@@ -29,6 +29,10 @@ Watch запускается после создания Pod намеренно:
 
 Сверь фактические имена ресурсов в YAML перед выполнением. Не считай `kubectl apply -f <directory>/` зависимостно-безопасным порядком. Не применяй весь репозиторий целиком.
 
+## Сравнение lifecycle Volume
+
+Каталог [volume-lifecycle](volume-lifecycle/README.md) содержит отдельные манифесты для эксперимента с `emptyDir`, `hostPath` и PVC. Для PVC нужен существующий StorageClass; по умолчанию в учебном манифесте указано имя `local-path`. Инструкция по установке Local Path Provisioner и проверке сохранности данных находится в [Storage labs](../../labs/storage/volume-lifecycle-comparison.md).
+
 ## Примеры, которые не являются готовыми к применению
 
 Файлы с суффиксом `.yaml.example` намеренно не применяются через `kubectl apply -f` каталога.
