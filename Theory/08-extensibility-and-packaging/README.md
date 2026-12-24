@@ -16,3 +16,8 @@
 - [Полезные ресурсы](10-useful-resources.md)
 - [Learning path](learning-path.md)
 - [Проверка знаний](11-learning-checklist.md)
+
+## Практика
+
+- [CloudNativePG Operator lab](../../labs/storage/cloudnativepg-operator.md) — установка реального Operator, создание CR `Cluster`, исследование управляемых ресурсов и проверка persistence.
+- [CloudNativePG manifests](../../Manifests/operators/cloudnativepg/README.md) — namespace и учебный Custom Resource.
