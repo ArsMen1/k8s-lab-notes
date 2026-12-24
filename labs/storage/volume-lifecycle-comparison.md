@@ -142,6 +142,12 @@ kubectl delete pvc volume-claim -n lab-volume
 kubectl delete namespace lab-volume
 ```
 
+Каталог `/var/lib/k8s-lab-notes/volume-lifecycle`, созданный `hostPath`, останется на Node после удаления Pod и namespace. Если он больше не нужен, удали **только этот тестовый каталог** на Node после проверки, что в нём нет нужных данных:
+
+```bash
+sudo rm -rf -- /var/lib/k8s-lab-notes/volume-lifecycle
+```
+
 Не удаляй Local Path Provisioner, если он используется другими лабораториями.
 
 ## Вопросы для самопроверки
