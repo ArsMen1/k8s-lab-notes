@@ -14,6 +14,7 @@
 - [P0 Fundamentals](fundamentals-p0/README.md) — Storage, StatefulSet, RBAC, QoS, DNS и NetworkPolicy.
 - [P1 labs](fundamentals-p1/README.md) — Ingress/TLS, HPA и Observability.
 - [Troubleshooting labs](troubleshooting/README.md) — Node NotReady, DiskPressure, FailedMount и ImagePullBackOff.
+- [Storage labs](storage/README.md) — сравнение жизненного цикла emptyDir/hostPath/PVC и PostgreSQL через CloudNativePG Operator.
 - [Identity & Access Management](identity-access/README.md) — LDAP, OIDC, Keycloak, Active Directory и диагностика 401/403. [Практический стенд Keycloak + OpenLDAP](identity-access/keycloak-openldap/README.md).
 
 ## Следующий уровень
