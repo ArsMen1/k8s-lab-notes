@@ -87,6 +87,8 @@ kubectl get events -n <ns> --sort-by=.metadata.creationTimestamp
 ## Практика и связанные материалы
 
 - [Storage manifests](../../Manifests/storage/README.md) — учебные YAML и prerequisites.
+- [Сравнение emptyDir, hostPath и PVC](../../labs/storage/volume-lifecycle-comparison.md) — проверка сохранности данных после удаления Pod.
+- [PostgreSQL через CloudNativePG Operator](../../labs/storage/cloudnativepg-operator.md) — CR → Operator → Pod/PVC/Service и проверка persistence.
 - [P0 fundamentals](../../labs/fundamentals-p0/README.md) — PVC Pending и StatefulSet.
 - [Permission denied lab](../../labs/troubleshooting/storage-permissions.md).
 - [Attach/detach lab](../../labs/troubleshooting/storage-attach-detach.md).
