@@ -19,11 +19,13 @@ kubectl get csinodes
 ```bash
 kubectl apply -f Manifests/storage/namespace.yaml
 kubectl apply -f Manifests/storage/pvc.yaml
-kubectl get pvc -n lab-p0 -w
+kubectl get pvc -n lab-p0
 kubectl describe pvc demo-data -n lab-p0
 kubectl apply -f Manifests/storage/pod.yaml
-kubectl describe pod storage-writer -n lab-p0
+kubectl get pvc,pod -n lab-p0 -w
 ```
+
+Watch запускается после создания Pod намеренно: если StorageClass использует `volumeBindingMode: WaitForFirstConsumer`, PVC может оставаться Pending до появления Pod-потребителя. Ожидание `kubectl get pvc -w` до создания Pod заблокирует выполнение следующих команд в том же терминале.
 
 Сверь фактические имена ресурсов в YAML перед выполнением. Не считай `kubectl apply -f <directory>/` зависимостно-безопасным порядком. Не применяй весь репозиторий целиком.
 
