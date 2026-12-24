@@ -20,13 +20,14 @@ kubectl get events -A --sort-by=.metadata.creationTimestamp
 ```bash
 df -hT /data
 df -i /data
-du -xhd1 /data 2>/dev/null | sort -h
+du -sh /data/* 2>/dev/null
 find /data -xdev -type f | wc -l
 ```
 
 - `df -h` заполнен — исчерпаны blocks/capacity.
 - `df -i` заполнен — закончились inode, даже если свободные гигабайты ещё есть.
 - `du` помогает найти крупные каталоги, но может не показать удалённые открытые файлы.
+- Если нужна детализация по подкаталогам, используй GNU coreutils: `du -xhd1 /data`. В минимальных образах BusyBox набор ключей `du` может отличаться.
 
 ## 3. Отдели PVC от ephemeral storage
 
