@@ -184,5 +184,5 @@ kubectl delete namespace lab-cnpg
 - [CloudNativePG Quickstart](https://cloudnative-pg.io/docs/1.31/quickstart/)
 - [Installation and upgrades](https://cloudnative-pg.io/docs/1.31/installation_upgrade/)
 - [Storage](https://cloudnative-pg.io/docs/1.31/storage/)
-- [Custom Pod Controller](https://cloudnative-pg.io/docs/1.31/architecture/)
+- [Custom Pod Controller](https://cloudnative-pg.io/docs/1.31/controller/)
 - [Supported releases](https://cloudnative-pg.io/docs/1.31/supported_releases/)
