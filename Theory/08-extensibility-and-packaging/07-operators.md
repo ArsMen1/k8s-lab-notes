@@ -201,4 +201,7 @@ Operator работает через Kubernetes API. Поэтому ему не�
 
 Ты должен понимать архитектуру Kubernetes Operator и уметь проследить путь от Custom Resource до управляемого приложения, включая способ, которым оператор создаёт и сохраняет данные.
 
-Официальная документация: [CloudNativePG](https://cloudnative-pg.io/documentation/), [Storage](https://cloudnative-pg.io/documentation/current/storage/).
+Официальная документация: [CloudNativePG](https://cloudnative-pg.io/documentation/), [Storage](https://cloudnative-pg.io/docs/1.31/storage/).
+
+
+Дополнительно: [Custom Pod Controller](https://cloudnative-pg.io/docs/1.31/controller/).
