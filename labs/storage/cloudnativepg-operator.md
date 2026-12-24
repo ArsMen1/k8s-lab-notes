@@ -169,13 +169,21 @@ kubectl get events -n lab-cnpg --sort-by=.metadata.creationTimestamp
 
 ## 6. Очистка
 
-Оператор оставь установленным: он может понадобиться для следующих упражнений. Удали учебный namespace только после проверки, что данные больше не нужны:
+Оператор оставь установленным: он может понадобиться для следующих упражнений. Удаление CR и PVC — отдельные действия, не объединяй их без проверки:
 
 ```bash
+kubectl delete cluster lab-postgres -n lab-cnpg
+kubectl get pods,pvc -n lab-cnpg
+```
+
+Дождись завершения Pod и проверь, какие PVC остались. Если PVC сохранились и тестовые данные точно больше не нужны, удали каждый из показанных claims:
+
+```bash
+kubectl delete pvc <claim-name> -n lab-cnpg
 kubectl delete namespace lab-cnpg
 ```
 
-Удаление namespace удалит namespaced PVC. При `reclaimPolicy: Delete` локальный provisioner удалит и backing directory. Не выполняй эту команду, если в namespace есть данные, которые нужно сохранить.
+При `reclaimPolicy: Delete` удаление PVC через Local Path Provisioner удалит и backing directory. Не удаляй claims, если в них есть данные, которые нужно сохранить.
 
 Не удаляй CRD и namespace `cnpg-system` в рамках этой лаборатории: удаление CRD влияет на все Custom Resources этого типа в кластере.
 
