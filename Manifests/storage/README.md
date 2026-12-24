@@ -20,9 +20,9 @@ kubectl get csinodes
 kubectl apply -f Manifests/storage/namespace.yaml
 kubectl apply -f Manifests/storage/pvc.yaml
 kubectl get pvc -n lab-p0 -w
-kubectl describe pvc <claim> -n lab-p0
+kubectl describe pvc demo-data -n lab-p0
 kubectl apply -f Manifests/storage/pod.yaml
-kubectl describe pod <pod> -n lab-p0
+kubectl describe pod storage-writer -n lab-p0
 ```
 
 Сверь фактические имена ресурсов в YAML перед выполнением. Не считай `kubectl apply -f <directory>/` зависимостно-безопасным порядком. Не применяй весь репозиторий целиком.
@@ -32,7 +32,7 @@ kubectl describe pod <pod> -n lab-p0
 Файлы с суффиксом `.yaml.example` намеренно не применяются через `kubectl apply -f` каталога.
 
 - `storageclass-template.yaml.example` — шаблон StorageClass. Замени provisioner и parameters по документации установленного CSI driver.
-- `pv-local-example.yaml.example` и `pvc-local-example.yaml.example` — static local PV для disposable single-node cluster. Нужно заранее создать каталог на Node и заменить hostname. Local PV привязан к Node и не является переносимым сетевым хранилищем.
+- `pv-local-example.yaml.example` и `pvc-local-example.yaml.example` — static local PV для disposable single-node cluster. Нужно заранее создать каталог на Node и заменить hostname. Local PV привязан к Node и не является переносимым сетевым хранилищем. Указанная в PV capacity нужна Kubernetes для сопоставления с PVC, но сама по себе не ограничивает фактическое заполнение каталога на Node.
 
 Не создавай фиктивный provisioner: наличие StorageClass с неверным именем driver не создаёт storage backend. CSI Driver/Node Plugin устанавливается и регистрируется платформенной командой или vendor chart.
 
