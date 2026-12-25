@@ -32,6 +32,36 @@ Scheduler планирует по requests, а не по текущему пот
 
 Разбор задержек, вызванных connection/thread pools, очередями, locks, retries и downstream dependencies, когда CPU, RAM и Disk не показывают явного bottleneck: [Performance troubleshooting: ресурсы в норме, приложение медленное](performance-troubleshooting-normal-resources.md).
 
+## Pod-level CPU и memory resources (Kubernetes v1.38+)
+
+Начиная с Kubernetes v1.38, Pod-level resource requests/limits для CPU и memory имеют статус Stable и включены по умолчанию на Linux. Вместо отдельных бюджетов для каждого контейнера можно задать общий бюджет на уровне Pod через `spec.resources`; контейнеры Pod могут использовать общий пул в пределах этих значений.
+
+Пример:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-level-resources
+spec:
+  resources:
+    requests:
+      cpu: "1"
+      memory: "512Mi"
+    limits:
+      cpu: "2"
+      memory: "1Gi"
+  containers:
+    - name: app
+      image: nginx:1.27
+```
+
+Если заданы и Pod-level, и container-level значения одного ресурса, Pod-level request/limit имеет приоритет для планирования и ограничения Pod. Не смешивай этот механизм с обычной суммой container requests/limits: учитывай версию кластера и ограничения конкретных resource managers. Для Windows Pods Pod-level resources не поддерживаются.
+
+В старых кластерах до v1.38 проверяй feature gate и версию API Server; не переносите этот пример в кластер только по версии локального kubectl.
+
+Официально: [Assign Pod-level CPU and memory resources](https://kubernetes.io/docs/tasks/configure-pod-container/assign-pod-level-resources/), [Resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/).
+
 ## QoS classes
 
 - Guaranteed: для каждого контейнера заданы CPU и memory requests и limits, причём requests равны limits для обоих ресурсов. Учитывай init containers и правила целевой версии.
