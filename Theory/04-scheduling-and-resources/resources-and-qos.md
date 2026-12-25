@@ -64,9 +64,11 @@ spec:
 
 ## QoS classes
 
-- Guaranteed: для каждого контейнера заданы CPU и memory requests и limits, причём requests равны limits для обоих ресурсов. Учитывай init containers и правила целевой версии.
-- Burstable: есть хотя бы один request/limit, но условия Guaranteed не выполнены.
-- BestEffort: нет CPU/memory requests и limits.
+- **Guaranteed:** если используются container-level ресурсы — у каждого контейнера заданы CPU и memory requests и limits, причём requests равны limits для обоих ресурсов. Если Pod задаёт CPU и memory через `spec.resources`, Pod-level request и limit для каждого из этих ресурсов должны быть больше нуля и равны. Учитывай init containers и правила целевой версии.
+- **Burstable:** Pod не соответствует Guaranteed, но хотя бы один контейнер или Pod-level resources задаёт CPU/memory request или limit.
+- **BestEffort:** ни один контейнер и сам Pod не задают CPU/memory requests или limits.
+
+Если `spec.resources` не задаёт ни CPU, ни memory, QoS определяется по ресурсам контейнеров. Для точного поведения смотри официальную документацию целевой версии: [Pod QoS classes](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/).
 
 QoS влияет на eviction при node pressure, но не гарантирует, что Pod никогда не будет завершён.
 
